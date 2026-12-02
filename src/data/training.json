@@ -1,0 +1,53 @@
+{
+  "source": "Garmin Forerunner 265",
+  "from": "2026-10-06",
+  "to": "2026-12-01",
+  "asOf": "2 Dec 2026",
+  "series": "Emirates Villages Run Series 2026, 5K",
+  "races": [
+    {
+      "name": "Race 2, Dubai",
+      "date": "2026-10-17",
+      "time": "43:00",
+      "sec": 2580
+    },
+    {
+      "name": "Race 4, Umm Al Quwain",
+      "date": "2026-10-31",
+      "time": "43:12",
+      "sec": 2592
+    },
+    {
+      "name": "Race 5, Ajman",
+      "date": "2026-11-14",
+      "time": "40:24",
+      "sec": 2424
+    },
+    {
+      "name": "Race 6, Ras Al Khaimah",
+      "date": "2026-11-28",
+      "time": "36:18",
+      "sec": 2178
+    }
+  ],
+  "totals": {
+    "runs": 20,
+    "km": 73.0,
+    "strength": 14,
+    "swims": 4
+  },
+  "next": [
+    {
+      "k": "Next race",
+      "v": "Race 7, 5 December"
+    },
+    {
+      "k": "Next distance",
+      "v": "A first 10K, December or January"
+    },
+    {
+      "k": "Target",
+      "v": "5K in 25:00 by the end of 2027"
+    }
+  ]
+}
