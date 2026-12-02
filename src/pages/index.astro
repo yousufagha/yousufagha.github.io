@@ -425,8 +425,9 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     .job h3 span { color: var(--muted); font-weight: 400; }
     .job .when { font: 400 0.75rem/1 var(--mono); color: var(--muted); white-space: nowrap; }
     .job .where { font: 400 0.75rem/1.4 var(--mono); color: var(--muted); margin-top: 0.2rem; }
-    .job ul { margin-top: 0.6rem; padding-left: 1rem; display: grid; gap: 0.3rem; font-size: 0.875rem; }
-    .job li::marker { color: var(--line-2); }
+    .job ul { margin-top: 0.6rem; padding-left: 0; list-style: none; display: grid; gap: 0.4rem; font-size: 0.875rem; }
+    .job li { position: relative; padding-left: 1.05rem; }
+    .job li::before { content: ""; position: absolute; left: 0.1rem; top: 0.62em; width: 0.32rem; height: 0.32rem; border-radius: 50%; background: var(--city); opacity: 0.85; }
 
     /* ---------- Now ---------- */
     .now { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
