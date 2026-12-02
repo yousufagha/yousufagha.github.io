@@ -49,5 +49,56 @@
       "k": "Target",
       "v": "5K in 25:00 by the end of 2027"
     }
-  ]
+  ],
+  "efforts": [
+    {
+      "kind": "training",
+      "name": "First logged 5K, walked, indoors",
+      "date": "2026-10-07",
+      "time": "86 min",
+      "sec": 5166,
+      "km": 5.1
+    },
+    {
+      "kind": "training",
+      "name": "Run-walk intervals",
+      "date": "2026-10-14",
+      "time": "65 min",
+      "sec": 3894,
+      "km": 5.05
+    },
+    {
+      "kind": "race",
+      "km": 5.0,
+      "name": "Race 2, Dubai",
+      "date": "2026-10-17",
+      "time": "43:00",
+      "sec": 2580
+    },
+    {
+      "kind": "race",
+      "km": 5.0,
+      "name": "Race 4, Umm Al Quwain",
+      "date": "2026-10-31",
+      "time": "43:12",
+      "sec": 2592
+    },
+    {
+      "kind": "race",
+      "km": 5.0,
+      "name": "Race 5, Ajman",
+      "date": "2026-11-14",
+      "time": "40:24",
+      "sec": 2424
+    },
+    {
+      "kind": "race",
+      "km": 5.0,
+      "name": "Race 6, Ras Al Khaimah",
+      "date": "2026-11-28",
+      "time": "36:18",
+      "sec": 2178
+    }
+  ],
+  "historyStarts": "2026-10-06"
 }
