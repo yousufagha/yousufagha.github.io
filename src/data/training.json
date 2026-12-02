@@ -1,6 +1,6 @@
 {
-  "source": "Garmin Forerunner 265",
-  "from": "2026-10-06",
+  "source": "Strava and Garmin",
+  "from": "2023-03-17",
   "to": "2026-12-01",
   "asOf": "2 Dec 2026",
   "series": "Emirates Villages Run Series 2026, 5K",
@@ -31,10 +31,14 @@
     }
   ],
   "totals": {
-    "runs": 20,
-    "km": 73.0,
-    "strength": 14,
-    "swims": 4
+    "runs": 264,
+    "km": 898,
+    "strength": 64,
+    "since": "March 2023",
+    "bestYear": {
+      "year": 2026,
+      "km": 342
+    }
   },
   "next": [
     {
@@ -53,52 +57,323 @@
   "efforts": [
     {
       "kind": "training",
-      "name": "First logged 5K, walked, indoors",
-      "date": "2026-10-07",
-      "time": "86 min",
-      "sec": 5166,
-      "km": 5.1
+      "date": "2024-05-25",
+      "km": 5.23,
+      "sec": 4094,
+      "time": "1:08:14",
+      "name": "5.23 km run"
     },
     {
       "kind": "training",
-      "name": "Run-walk intervals",
+      "date": "2024-08-26",
+      "km": 5.02,
+      "sec": 3913,
+      "time": "1:05:13",
+      "name": "5.02 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2024-10-07",
+      "km": 4.92,
+      "sec": 7025,
+      "time": "1:57:05",
+      "name": "4.92 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2024-10-27",
+      "km": 5.38,
+      "sec": 3167,
+      "time": "52:47",
+      "name": "5.38 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2024-11-02",
+      "km": 5.01,
+      "sec": 3397,
+      "time": "56:37",
+      "name": "5.01 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2024-11-07",
+      "km": 5.16,
+      "sec": 5226,
+      "time": "1:27:06",
+      "name": "5.16 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2024-12-03",
+      "km": 5.32,
+      "sec": 4307,
+      "time": "1:11:47",
+      "name": "5.32 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2024-12-18",
+      "km": 4.94,
+      "sec": 2915,
+      "time": "48:35",
+      "name": "4.94 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2024-12-19",
+      "km": 5.3,
+      "sec": 3660,
+      "time": "1:01:00",
+      "name": "5.3 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2024-12-24",
+      "km": 5.22,
+      "sec": 6069,
+      "time": "1:41:09",
+      "name": "5.22 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2024-12-28",
+      "km": 5.1,
+      "sec": 5216,
+      "time": "1:26:56",
+      "name": "5.1 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2025-01-11",
+      "km": 5.13,
+      "sec": 3679,
+      "time": "1:01:19",
+      "name": "5.13 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2025-02-11",
+      "km": 5.13,
+      "sec": 6354,
+      "time": "1:45:54",
+      "name": "5.13 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2025-03-11",
+      "km": 5.31,
+      "sec": 5665,
+      "time": "1:34:25",
+      "name": "5.31 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2025-03-25",
+      "km": 5.24,
+      "sec": 4135,
+      "time": "1:08:55",
+      "name": "5.24 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2025-04-02",
+      "km": 4.91,
+      "sec": 4175,
+      "time": "1:09:35",
+      "name": "4.91 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2025-05-18",
+      "km": 5.01,
+      "sec": 3407,
+      "time": "56:47",
+      "name": "5.01 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2025-06-05",
+      "km": 5.03,
+      "sec": 4632,
+      "time": "1:17:12",
+      "name": "5.03 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2025-12-23",
+      "km": 5.01,
+      "sec": 3771,
+      "time": "1:02:51",
+      "name": "5.01 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2025-12-31",
+      "km": 5.06,
+      "sec": 3793,
+      "time": "1:03:13",
+      "name": "5.06 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2026-01-07",
+      "km": 5.01,
+      "sec": 3207,
+      "time": "53:27",
+      "name": "5.01 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2026-01-30",
+      "km": 5.4,
+      "sec": 4593,
+      "time": "1:16:33",
+      "name": "5.4 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2026-05-13",
+      "km": 4.94,
+      "sec": 3830,
+      "time": "1:03:50",
+      "name": "4.94 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2026-05-16",
+      "km": 5.22,
+      "sec": 6002,
+      "time": "1:40:02",
+      "name": "5.22 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2026-07-09",
+      "km": 5.26,
+      "sec": 4973,
+      "time": "1:22:53",
+      "name": "5.26 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2026-07-13",
+      "km": 5.11,
+      "sec": 3705,
+      "time": "1:01:45",
+      "name": "5.11 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2026-07-30",
+      "km": 5.01,
+      "sec": 4053,
+      "time": "1:07:33",
+      "name": "5.01 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2026-07-31",
+      "km": 5.09,
+      "sec": 4112,
+      "time": "1:08:32",
+      "name": "5.09 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2026-09-27",
+      "km": 5.01,
+      "sec": 2830,
+      "time": "47:10",
+      "name": "5.01 km run"
+    },
+    {
+      "kind": "training",
+      "date": "2026-10-07",
+      "km": 5.1,
+      "sec": 5165,
+      "time": "1:26:05",
+      "name": "5.1 km run"
+    },
+    {
+      "kind": "training",
       "date": "2026-10-14",
-      "time": "65 min",
-      "sec": 3894,
-      "km": 5.05
+      "km": 5.05,
+      "sec": 3585,
+      "time": "59:45",
+      "name": "5.05 km run"
     },
     {
       "kind": "race",
-      "km": 5.0,
-      "name": "Race 2, Dubai",
       "date": "2026-10-17",
+      "km": 5.0,
+      "sec": 2580,
       "time": "43:00",
-      "sec": 2580
+      "name": "Race 2, Dubai"
     },
     {
       "kind": "race",
-      "km": 5.0,
-      "name": "Race 4, Umm Al Quwain",
       "date": "2026-10-31",
+      "km": 5.0,
+      "sec": 2592,
       "time": "43:12",
-      "sec": 2592
+      "name": "Race 4, Umm Al Quwain"
     },
     {
       "kind": "race",
-      "km": 5.0,
-      "name": "Race 5, Ajman",
       "date": "2026-11-14",
+      "km": 5.0,
+      "sec": 2424,
       "time": "40:24",
-      "sec": 2424
+      "name": "Race 5, Ajman"
     },
     {
       "kind": "race",
-      "km": 5.0,
-      "name": "Race 6, Ras Al Khaimah",
       "date": "2026-11-28",
+      "km": 5.0,
+      "sec": 2178,
       "time": "36:18",
-      "sec": 2178
+      "name": "Race 6, Ras Al Khaimah"
     }
   ],
-  "historyStarts": "2026-10-06"
+  "slowest": {
+    "date": "2024-10-07",
+    "time": "1:57:05",
+    "km": 4.92
+  },
+  "preOctCount": 31,
+  "preOctOverHour": 24,
+  "records": [
+    {
+      "k": "First run",
+      "v": "2.8 km",
+      "when": "17 Mar 2023",
+      "note": "Week 2 of a beginner plan"
+    },
+    {
+      "k": "Fastest 3K",
+      "v": "21:44",
+      "when": "20 Nov 2026",
+      "note": "3.06 km"
+    },
+    {
+      "k": "Fastest 5K",
+      "v": "36:18",
+      "when": "28 Nov 2026",
+      "note": "Race 6, Ras Al Khaimah"
+    },
+    {
+      "k": "First 10K",
+      "v": "2:08:37",
+      "when": "16 Nov 2024",
+      "note": "Moving time"
+    },
+    {
+      "k": "Longest run",
+      "v": "16.0 km",
+      "when": "11 Nov 2024",
+      "note": "2:49:25 moving"
+    }
+  ],
+  "excluded": "10 Aug 2026 (recording left running)"
 }
