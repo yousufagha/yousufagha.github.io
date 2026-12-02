@@ -587,7 +587,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
         cx.beginPath(); cx.moveTo(b.x, b.y); cx.lineTo(a.x + 0.01, a.y); cx.stroke();
       }
       var lit = clamp(absorbed / P.length);
-      cx.font = '500 12px Geist, ui-sans-serif, system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.font = '500 12px Geist, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
       for (var k = 0; k < 2; k++) {
         var nd = N[k], e1 = draw(k); if (e1 <= 0) continue; var s = 0.92 + 0.08 * e1;
         cx.globalAlpha = e1 * fade; rrect(nd.x - nw * s / 2, my - nh * s / 2, nw * s, nh * s, 9);
@@ -613,7 +613,10 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       }
       if (t < END) requestAnimationFrame(frame); else root.classList.remove('boot-on');
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { requestAnimationFrame(frame); }); else requestAnimationFrame(frame);
+    /* wait briefly for the site font so the labels match the page, then start */
+    var go = function () { requestAnimationFrame(frame); }, started = false, once = function () { if (!started) { started = true; go(); } };
+    var ready = function () { try { document.fonts.load('500 12px Geist').then(once, once); } catch (e) { once(); } setTimeout(once, 250); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
   })();
   </script>
   <header class="top">
