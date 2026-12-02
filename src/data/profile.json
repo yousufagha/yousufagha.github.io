@@ -155,12 +155,12 @@
       "v": "Back home to the UAE for good, after the Melbourne chapter"
     },
     {
-      "k": "Learning",
-      "v": "Working toward Microsoft's Azure AI-103: building AI apps and agents on Azure"
+      "k": "Building",
+      "v": "Fixed-price AI builds for UAE businesses: WhatsApp assistants, dashboards, lead pipelines"
     },
     {
       "k": "Running",
-      "v": "The Emirates Villages Run Series 5Ks, with a 10K booked for the end of December"
+      "v": "The Emirates Villages Run Series 5Ks, with a first 10K planned for December or January"
     }
   ],
   "journey": {
@@ -275,5 +275,6 @@
   "showViewsFrom": 1000,
   "servicesNote": "Fixed price, agreed before work starts. Book a free 15 minute call to scope yours.",
   "openTo": "AI engineer, data and analytics, and technical pre-sales or solutions roles, in the UAE and remote",
-  "servicesPage": "https://www.linkedin.com/services/page/228b95348b331a9394/"
+  "servicesPage": "https://www.linkedin.com/services/page/228b95348b331a9394/",
+  "nowMonth": "December 2026"
 }
