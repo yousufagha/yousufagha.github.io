@@ -6,7 +6,7 @@ const SITE = 'https://yousufagha.github.io/';
 const url = `${SITE}services/`;
 const services = profile.services ?? [];
 const title = 'AI builds for UAE businesses, fixed price | Yousuf Agha';
-const desc = `Fixed-price AI builds for UAE businesses: ${services.map((s) => s.name.toLowerCase()).join(', ')}. Book a free 15 minute call to scope yours.`;
+const desc = `Fixed-price AI builds for UAE businesses: ${services.map((s) => (/^(WhatsApp|Power BI)/.test(s.name) ? s.name : s.name.charAt(0).toLowerCase() + s.name.slice(1))).join(', ')}. Book a free 15 minute call to scope yours.`;
 const body = (what: string) => encodeURIComponent(`Hi Yousuf,\n\nBusiness name:\nWhat I want built: ${what}\nWhat it should fix or save:\nA good time for a 15 minute call (UAE time):\n`);
 const mail = (subject: string, what = '') => `mailto:${profile.contact.email}?subject=${encodeURIComponent(subject)}&body=${body(what)}`;
 const steps = [
