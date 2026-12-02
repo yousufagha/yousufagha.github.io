@@ -1,12 +1,4 @@
 ---
-import '@fontsource/ibm-plex-sans/400.css';
-import '@fontsource/ibm-plex-sans/400-italic.css';
-import '@fontsource/ibm-plex-sans/500.css';
-import '@fontsource/ibm-plex-sans/600.css';
-import '@fontsource/ibm-plex-sans-condensed/500.css';
-import '@fontsource/ibm-plex-sans-condensed/600.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
 /* Minimal shell for blog pages; colours and type match the home page. */
 const { title, description, noindex = false, article = null } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -40,18 +32,21 @@ const ld = article ? {
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="alternate" type="application/rss+xml" title="Yousuf Agha, blog" href="/rss.xml" />
   <script is:inline>(function () { var t = null; try { t = localStorage.getItem('theme'); } catch (e) {} if (t === 'light') document.documentElement.setAttribute('data-theme', 'light'); })();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style is:global>
-    :root { --bg:#09090B; --surface:#0F0F12; --ink:#EDEDEF; --ink-2:#B4B4BB; --muted:#85858F; --line:#1E1E23; --line-2:#2A2A31; --serif:"IBM Plex Sans Condensed","Arial Narrow",sans-serif; --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace; color-scheme: dark; }
+    :root { --bg:#09090B; --surface:#0F0F12; --ink:#EDEDEF; --ink-2:#B4B4BB; --muted:#85858F; --line:#1E1E23; --line-2:#2A2A31; --serif:"Instrument Serif",Georgia,serif; --sans:"Geist",ui-sans-serif,system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,monospace; color-scheme: dark; }
     :root[data-theme="light"] { --bg:#FAFAFA; --surface:#FFF; --ink:#18181B; --ink-2:#3F3F46; --muted:#6B6B74; --line:#E7E7EA; --line-2:#D9D9DE; color-scheme: light; }
     * { margin: 0; box-sizing: border-box; }
     body { background: var(--bg); color: var(--ink-2); font: 400 1rem/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
     a { color: var(--ink); }
     .wrap { max-width: 44rem; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 1.75rem) 4rem; }
     .back { font: 400 0.8125rem/1 var(--mono); color: var(--muted); text-decoration: none; }
-    h1 { font: 600 clamp(2rem, 5vw, 2.6rem)/1.1 var(--serif); color: var(--ink); margin: 1.5rem 0 0.5rem; }
+    h1 { font: 400 clamp(2rem, 5vw, 2.6rem)/1.1 var(--serif); color: var(--ink); margin: 1.5rem 0 0.5rem; }
     .meta { font: 400 0.75rem/1.4 var(--mono); color: var(--muted); }
     .post { margin-top: 2rem; display: grid; gap: 1rem; }
-    .post h2 { font: 600 1.6rem/1.2 var(--serif); color: var(--ink); margin-top: 1rem; }
+    .post h2 { font: 400 1.6rem/1.2 var(--serif); color: var(--ink); margin-top: 1rem; }
     .post pre { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; overflow-x: auto; font: 400 0.8125rem/1.5 var(--mono); }
     .list { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 0.6rem; }
     .list a { display: block; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 1rem; text-decoration: none; }
