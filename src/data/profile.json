@@ -238,7 +238,29 @@
       ]
     }
   ],
-  "services": [],
-  "goatcounter": "",
-  "showViewsFrom": 1000
+  "services": [
+    {
+      "name": "WhatsApp assistants",
+      "outcome": "Answer enquiries and pass serious leads to your team"
+    },
+    {
+      "name": "Power BI dashboards",
+      "outcome": "Leads, sales and agent performance in one view"
+    },
+    {
+      "name": "Lead pipelines",
+      "outcome": "Clean prospect lists with a personal first email each"
+    },
+    {
+      "name": "Document extraction",
+      "outcome": "Invoices and POs turned into clean spreadsheet rows"
+    },
+    {
+      "name": "Restaurant review reports",
+      "outcome": "What your reviews say, by branch"
+    }
+  ],
+  "goatcounter": "yousufagha",
+  "showViewsFrom": 1000,
+  "servicesNote": "Fixed price, agreed before work starts. Book a free 15 minute call to scope yours."
 }
