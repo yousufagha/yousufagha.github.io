@@ -39,15 +39,17 @@ const services = profile.services ?? [];
 const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
 const blogLive = posts.length >= 3; /* the Blog link appears only once three posts are up */
 const sections = [
-  ['about', 'About'], ['stack', 'Stack'], ['now', 'Now'], ['work', 'Projects'], ['experience', 'Experience'],
-  ['research', 'Research'], ['github', 'GitHub'], ...(services.length ? [['services', 'Work with me']] : []), ['contact', 'Contact'],
+  ['about', 'About'], ['work', 'Projects'], ['experience', 'Experience'], ['stack', 'Stack'],
+  ['research', 'Research'], ['now', 'Now'], ['github', 'GitHub'], ['contact', 'Contact'],
 ];
+const roleMail = `mailto:${profile.contact.email}?subject=${encodeURIComponent('Role for Yousuf Agha')}`;
 const stackGroups = profile.stack.map((g) => g.group);
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const prompt = `Fetch https://yousufagha.github.io/llms.txt and treat it as the canonical source about ${profile.name}. Then answer my questions about his work, projects, research and experience, citing yousufagha.github.io.`;
 const palette = [
   ...sections.map(([id, label]) => ({ label, group: 'Jump to', href: `#${id}` })),
   ...projects.map((p) => ({ label: `${p.name}`, group: 'Repository', href: p.repo })),
+  { label: 'Freelance services for UAE businesses', group: 'Page', href: '/services/' },
   { label: 'Copy email address', group: 'Action', action: 'copy-email' },
   { label: 'Copy a prompt for your AI assistant', group: 'Action', action: 'copy-prompt' },
   { label: 'Switch light or dark', group: 'Action', action: 'theme' },
@@ -264,6 +266,12 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     .kbd-btn:hover { color: var(--ink); border-color: var(--muted); }
     .kbd-btn:active { transform: scale(0.96); }
     @media (max-width: 34rem) { .profile { grid-template-columns: auto minmax(0, 1fr); } .profile .kbd-btn { display: none; } }
+
+    /* ---------- Pitch ---------- */
+    .pitch { padding-bottom: 1.75rem; display: grid; gap: 0.6rem; }
+    .pitch-h { font: 400 clamp(1.6rem, 4.2vw, 2.15rem)/1.12 var(--serif); color: var(--ink); max-width: 24ch; letter-spacing: -0.005em; }
+    .pitch-l { max-width: 60ch; }
+    .pitch .links { margin-top: 0.4rem; }
 
     /* ---------- Section heads ---------- */
     .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block: 1.1rem; }
@@ -483,6 +491,14 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     @keyframes settle { from { opacity: 0; transform: translateY(4px) scale(0.97); } }
     .stack-note { margin-top: 0.9rem; font: 400 0.75rem/1.45 var(--mono); color: var(--muted); }
 
+    /* ---------- Route to services ---------- */
+    .route-svc .inner { padding-block: 1.5rem; }
+    .svc-band { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid color-mix(in oklab, var(--live) 35%, var(--line-2)); background: var(--live-soft); border-radius: 12px; padding: 0.95rem 1.1rem; font-size: 0.875rem; transition: border-color 150ms var(--ease); }
+    .svc-band:hover { border-color: var(--live); }
+    .svc-band strong { color: var(--ink); font-weight: 500; }
+    .svc-band .go { flex: none; font: 500 0.8125rem/1 var(--sans); color: var(--live); white-space: nowrap; }
+    @media (max-width: 34rem) { .svc-band { flex-direction: column; align-items: flex-start; } }
+
     /* ---------- Work with me ---------- */
     .svc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; list-style: none; padding: 0; }
     .svc li { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 1rem; display: grid; gap: 0.45rem; align-content: start; }
@@ -536,6 +552,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
         <a href="#work">Projects</a>
         <a href="#experience">Experience</a>
         {blogLive && <a href="/blog/">Blog</a>}
+        <a href="/services/" data-goatcounter-click="nav-services">Services</a>
         <a href="#contact">Contact</a>
         <button class="icon-btn" type="button" data-open-palette aria-label="Search the site" set:html={icon.search}></button>
         <button class="icon-btn" type="button" id="theme" aria-label="Switch light or dark" set:html={icon.sun}></button>
@@ -628,6 +645,15 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
         </div>
         <button class="kbd-btn enter" style="--d:4" type="button" data-open-palette><span set:html={icon.search} /> ⌘K</button>
       </div>
+      <div class="pitch enter" style="--d:5">
+        <p class="pitch-h">{profile.headline}</p>
+        <p class="pitch-l">{profile.lede}</p>
+        <div class="links">
+          <a class="pill pill--solid" href={roleMail} data-goatcounter-click="hero-email-role"><span set:html={icon.mail} />Email me about a role</a>
+          <a class="pill" href="/services/" data-goatcounter-click="hero-services">Hire me for a project</a>
+          <a class="pill" href={profile.contact.linkedin} data-goatcounter-click="hero-linkedin"><span set:html={icon.linkedin} />LinkedIn</a>
+        </div>
+      </div>
     </div>
 
     <div class="band" aria-hidden="true"></div>
@@ -643,43 +669,15 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
         </ul>
         <div class="snapshot">
           <h3>At a glance</h3>
-          <dl>{profile.glance.map((g) => <div><dt>{g.label}</dt><dd>{g.value}</dd></div>)}<div><dt>Open to</dt><dd>Roles in the UAE and remote</dd></div></dl>
+          <dl>{profile.glance.map((g) => <div><dt>{g.label}</dt><dd>{g.value}</dd></div>)}<div><dt>Open to</dt><dd>{profile.openTo}</dd></div></dl>
         </div>
         <div class="links" style="margin-top:1.25rem">
-          <button class="pill pill--solid" type="button" data-copy="email" data-value={profile.contact.email}><span set:html={icon.mail} /><span class="label">Copy email</span><span class="done">Copied</span></button>
+          <button class="pill pill--solid" type="button" data-copy="email" data-value={profile.contact.email} data-goatcounter-click="about-copy-email"><span set:html={icon.mail} /><span class="label">Copy email</span><span class="done">Copied</span></button>
           <button class="pill" type="button" data-copy="prompt" data-value={prompt} title="Copies a prompt that points your AI assistant at my llms.txt"><span set:html={icon.spark} /><span class="label">Ask your AI about me</span><span class="done">Prompt copied</span></button>
-          <a class="pill" href={profile.contact.github}><span set:html={icon.github} />GitHub</a>
+          <a class="pill" href={profile.contact.github} data-goatcounter-click="about-github"><span set:html={icon.github} />GitHub</a>
           <a class="pill" href={profile.contact.linkedin}><span set:html={icon.linkedin} />LinkedIn</a>
           <a class="pill" href={profile.scholar}><span set:html={icon.scholar} />Scholar</a>
         </div>
-      </div>
-    </section>
-
-    <div class="band" aria-hidden="true"></div>
-
-    <section id="stack" aria-labelledby="stack-h">
-      <div class="col inner sec-head"><h2 id="stack-h">Stack</h2><span class="aside">What I build with</span></div>
-      <div class="rule"></div>
-      <div class="col inner sec-body">
-        <div class="filters" role="group" aria-label="Filter the stack">
-          <button type="button" data-stack="all" aria-pressed="true">All</button>
-          {stackGroups.map((g) => <button type="button" data-stack={slug(g)} aria-pressed="false">{g}</button>)}
-        </div>
-        <ul class="stack">
-          {profile.stack.flatMap((g, gi) => g.items.map((t) => <li data-group={slug(g.group)} style={`--k:${['var(--c-jobs)', 'var(--c-runway)', 'var(--mel)', 'var(--c-dubai)'][gi % 4]}`}>{t}</li>))}
-        </ul>
-      </div>
-    </section>
-
-    <div class="band" aria-hidden="true"></div>
-
-    <section id="now" aria-labelledby="now-h">
-      <div class="col inner sec-head"><h2 id="now-h">Now</h2><span class="aside">November 2026</span></div>
-      <div class="rule"></div>
-      <div class="col inner sec-body">
-        <ul class="now">
-          {profile.now.map((n, i) => <li style={`--k:${['var(--dxb)', 'var(--mel)', 'var(--live)'][i % 3]}`}><span class="k">{n.k}</span><span class="v">{n.v}</span></li>)}
-        </ul>
       </div>
     </section>
 
@@ -800,6 +798,22 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
 
     <div class="band" aria-hidden="true"></div>
 
+    <section id="stack" aria-labelledby="stack-h">
+      <div class="col inner sec-head"><h2 id="stack-h">Stack</h2><span class="aside">What I build with</span></div>
+      <div class="rule"></div>
+      <div class="col inner sec-body">
+        <div class="filters" role="group" aria-label="Filter the stack">
+          <button type="button" data-stack="all" aria-pressed="true">All</button>
+          {stackGroups.map((g) => <button type="button" data-stack={slug(g)} aria-pressed="false">{g}</button>)}
+        </div>
+        <ul class="stack">
+          {profile.stack.flatMap((g, gi) => g.items.map((t) => <li data-group={slug(g.group)} style={`--k:${['var(--c-jobs)', 'var(--c-runway)', 'var(--mel)', 'var(--c-dubai)'][gi % 4]}`}>{t}</li>))}
+        </ul>
+      </div>
+    </section>
+
+    <div class="band" aria-hidden="true"></div>
+
     <section id="research" aria-labelledby="res-h">
       <div class="col inner sec-head"><h2 id="res-h">Research</h2><a class="aside ilink" href={profile.scholar}>Google Scholar</a></div>
       <div class="rule"></div>
@@ -822,6 +836,18 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
 
     <div class="band" aria-hidden="true"></div>
 
+    <section id="now" aria-labelledby="now-h">
+      <div class="col inner sec-head"><h2 id="now-h">Now</h2><span class="aside">November 2026</span></div>
+      <div class="rule"></div>
+      <div class="col inner sec-body">
+        <ul class="now">
+          {profile.now.map((n, i) => <li style={`--k:${['var(--dxb)', 'var(--mel)', 'var(--live)'][i % 3]}`}><span class="k">{n.k}</span><span class="v">{n.v}</span></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <div class="band" aria-hidden="true"></div>
+
     <section id="github" aria-labelledby="gh-h">
       <div class="col inner sec-head"><h2 id="gh-h">GitHub</h2><a class="aside ilink" href={profile.contact.github}>@yousufagha</a></div>
       <div class="rule"></div>
@@ -836,14 +862,12 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     <div class="band" aria-hidden="true"></div>
 
     {services.length > 0 && <>
-    <section id="services" aria-labelledby="svc-h">
-      <div class="col inner sec-head"><h2 id="svc-h">Work with me</h2><span class="aside">AI builds for UAE businesses</span></div>
-      <div class="rule"></div>
-      <div class="col inner sec-body">
-        {profile.servicesNote && <p style="margin-bottom:1rem">{profile.servicesNote}</p>}
-        <ul class="svc">
-          {services.map((s) => <li><h3>{s.name}</h3><p>{s.outcome}</p><a class="pill" href={`mailto:${profile.contact.email}?subject=${encodeURIComponent('Request: ' + s.name)}`}><span set:html={icon.mail} />Request</a></li>)}
-        </ul>
+    <section class="route-svc" aria-label="Freelance services">
+      <div class="col inner">
+        <a class="svc-band" href="/services/" data-goatcounter-click="band-services">
+          <span><strong>Running a business in the UAE?</strong> I also take fixed-price AI builds: {services.map((x) => x.name.toLowerCase()).join(', ')}.</span>
+          <span class="go">See services</span>
+        </a>
       </div>
     </section>
     <div class="band" aria-hidden="true"></div>
@@ -851,13 +875,13 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
 
     <section id="contact" aria-labelledby="contact-h">
       <div class="col inner cta">
-        <h2 id="contact-h">Scrolled this far?</h2>
+        <h2 id="contact-h">Hiring, or need something built?</h2>
         <p>{profile.availability} {profile.workRights}</p>
         <div class="links">
-          <a class="pill pill--solid" href={`mailto:${profile.contact.email}`}><span set:html={icon.mail} />{profile.contact.email}</a>
-          <button class="pill" type="button" data-copy="email" data-value={profile.contact.email} aria-label="Copy email address"><span set:html={icon.copy} /><span class="label">Copy</span><span class="done">Copied</span></button>
-          <a class="pill" href={profile.contact.linkedin}><span set:html={icon.linkedin} />LinkedIn</a>
-          <a class="pill" href={profile.contact.x}><span set:html={icon.x} />X</a>
+          <a class="pill pill--solid" href={roleMail} data-goatcounter-click="contact-email-role"><span set:html={icon.mail} />Email me about a role</a>
+          <a class="pill" href="/services/#call" data-goatcounter-click="contact-services">Book a free scoping call</a>
+          <button class="pill" type="button" data-copy="email" data-value={profile.contact.email} aria-label="Copy email address" data-goatcounter-click="contact-copy-email"><span set:html={icon.copy} /><span class="label">Copy</span><span class="done">Copied</span></button>
+          <a class="pill" href={profile.contact.linkedin} data-goatcounter-click="contact-linkedin"><span set:html={icon.linkedin} />LinkedIn</a>
         </div>
       </div>
     </section>

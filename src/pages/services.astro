@@ -1,0 +1,162 @@
+---
+/* /services/: the page to send in freelance pitches. Client-only: no CV detail, one action. */
+import profile from '../data/profile.json';
+
+const SITE = 'https://yousufagha.github.io/';
+const url = `${SITE}services/`;
+const services = profile.services ?? [];
+const title = 'AI builds for UAE businesses, fixed price | Yousuf Agha';
+const desc = `Fixed-price AI builds for UAE businesses: ${services.map((s) => s.name.toLowerCase()).join(', ')}. Book a free 15 minute call to scope yours.`;
+const body = (what: string) => encodeURIComponent(`Hi Yousuf,\n\nBusiness name:\nWhat I want built: ${what}\nWhat it should fix or save:\nA good time for a 15 minute call (UAE time):\n`);
+const mail = (subject: string, what = '') => `mailto:${profile.contact.email}?subject=${encodeURIComponent(subject)}&body=${body(what)}`;
+const steps = [
+  ['Free 15 minute call', 'You tell me what eats your team’s time. I tell you plainly whether one of these builds fixes it.'],
+  ['Fixed price, agreed first', 'You get one price and a written scope before any work starts. No hourly billing.'],
+  ['Built to that scope', 'I build it against the agreed scope and walk your team through using it.'],
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${url}#service`,
+  name: 'Yousuf Agha, AI builds for UAE businesses',
+  url, description: desc, email: profile.contact.email,
+  areaServed: { '@type': 'Country', name: 'United Arab Emirates' },
+  founder: { '@id': `${SITE}#person` },
+  sameAs: [profile.servicesPage, profile.contact.linkedin],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog', name: 'AI builds',
+    itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, description: s.outcome, audience: { '@type': 'BusinessAudience', name: s.forWho } } })),
+  },
+};
+---
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={desc} />
+  <meta name="author" content={profile.name} />
+  <link rel="canonical" href={url} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={url} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={desc} />
+  <meta property="og:image" content="https://yousufagha.github.io/og.png" />
+  <meta property="og:locale" content="en_GB" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={desc} />
+  <meta name="theme-color" content="#09090B" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script is:inline>(function () { var t = null; try { t = localStorage.getItem('theme'); } catch (e) {} if (t === 'light') document.documentElement.setAttribute('data-theme', 'light'); })();</script>
+  {profile.goatcounter && <script is:inline async data-goatcounter={`https://${profile.goatcounter}.goatcounter.com/count`} src="//gc.zgo.at/count.js"></script>}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style is:global>
+    :root { --bg:#09090B; --surface:#0F0F12; --surface-2:#151519; --ink:#EDEDEF; --ink-2:#B4B4BB; --muted:#85858F; --line:#1E1E23; --line-2:#2A2A31; --hatch:rgba(255,255,255,.045); --live:#34D399; --live-soft:rgba(52,211,153,.1); --blue:#6EA8FE; --serif:"Instrument Serif",Georgia,serif; --sans:"Geist",ui-sans-serif,system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,monospace; --ease:cubic-bezier(.23,1,.32,1); color-scheme: dark; }
+    :root[data-theme="light"] { --bg:#FAFAFA; --surface:#FFF; --surface-2:#F4F4F5; --ink:#18181B; --ink-2:#3F3F46; --muted:#6B6B74; --line:#E7E7EA; --line-2:#D9D9DE; --hatch:rgba(0,0,0,.05); --live:#059669; --live-soft:rgba(5,150,105,.09); --blue:#2563EB; color-scheme: light; }
+    *, *::before, *::after { box-sizing: border-box; } * { margin: 0; }
+    body { background: var(--bg); color: var(--ink-2); font: 400 1rem/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+    .wrap { max-width: 46rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 1.75rem); }
+    .top { border-bottom: 1px solid var(--line); }
+    .top .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 3.5rem; }
+    .brand { font: 400 1.375rem/1 var(--serif); color: var(--ink); }
+    .top nav a { font-size: 0.8125rem; color: var(--muted); padding: 0.4rem 0.55rem; }
+    .top nav a:hover { color: var(--ink); }
+    .hero { padding: 3rem 0 2.25rem; display: grid; gap: 0.9rem; }
+    h1 { font: 400 clamp(2.2rem, 6vw, 3.1rem)/1.05 var(--serif); color: var(--ink); max-width: 18ch; letter-spacing: -0.01em; }
+    .lede { max-width: 56ch; font-size: 1.0625rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+    .btn { display: inline-flex; align-items: center; height: 2.5rem; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font: 500 0.875rem/1 var(--sans); transition: transform 100ms var(--ease), border-color 150ms var(--ease), opacity 150ms var(--ease); }
+    .btn:hover { border-color: var(--muted); } .btn:active { transform: scale(0.97); }
+    .btn--go { background: var(--live); border-color: var(--live); color: #052E1F; }
+    .btn--go:hover { opacity: 0.9; border-color: var(--live); }
+    .note { font: 400 0.8125rem/1.5 var(--sans); color: var(--muted); }
+    h2 { font: 400 1.75rem/1.15 var(--serif); color: var(--ink); margin-bottom: 1rem; }
+    section { padding: 2.25rem 0; border-top: 1px solid var(--line); }
+    .pk { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+    .pk li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 1rem; align-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 1rem 1.1rem; scroll-margin-top: 1rem; }
+    .pk li:target { border-color: var(--live); }
+    .pk h3 { font: 500 1rem/1.35 var(--sans); color: var(--ink); }
+    .pk p { font-size: 0.9375rem; }
+    .pk .who { font-size: 0.8125rem; color: var(--muted); }
+    .pk .btn { grid-row: 1 / span 3; grid-column: 2; height: 2.2rem; font-size: 0.8125rem; }
+    @media (max-width: 34rem) { .pk li { grid-template-columns: minmax(0, 1fr); } .pk .btn { grid-row: auto; grid-column: auto; justify-self: start; margin-top: 0.4rem; } }
+    .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; counter-reset: s; }
+    .steps li { counter-increment: s; border: 1px solid var(--line); border-radius: 12px; padding: 1rem; background: var(--surface); }
+    .steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--live-soft); color: var(--live); font: 500 0.8125rem/1 var(--sans); margin-bottom: 0.6rem; }
+    .steps strong { display: block; color: var(--ink); font-weight: 500; margin-bottom: 0.25rem; }
+    .steps p { font-size: 0.875rem; }
+    @media (max-width: 40rem) { .steps { grid-template-columns: minmax(0, 1fr); } }
+    .proof { list-style: none; padding: 0; display: grid; gap: 0.7rem; }
+    .proof li { padding-left: 1rem; position: relative; max-width: 62ch; }
+    .proof li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 0.35rem; height: 0.35rem; border-radius: 50%; background: var(--live); }
+    .proof a { color: var(--ink); border-bottom: 1px solid var(--line-2); }
+    .call { text-align: center; padding: 3rem 0 3.5rem; }
+    .call h2 { font-size: clamp(2rem, 5vw, 2.6rem); }
+    .call p { margin: 0 auto 1.2rem; max-width: 46ch; }
+    .call .cta-row { justify-content: center; }
+    footer { border-top: 1px solid var(--line); padding: 1.2rem 0 1.6rem; font: 400 0.75rem/1.4 var(--mono); color: var(--muted); }
+    footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="wrap"><a class="brand" href="/">{profile.name}</a><nav><a href="/">Portfolio</a><a href="#call">Book a call</a></nav></div></header>
+  <main class="wrap">
+    <div class="hero">
+      <h1>AI builds for UAE businesses, at a fixed price.</h1>
+      <p class="lede">I build practical AI tools that take repetitive work off your team: answering enquiries, keying in documents, chasing leads, reporting. One price agreed before work starts.</p>
+      <div class="cta-row">
+        <a class="btn btn--go" href={mail('Free 15 minute call')} data-goatcounter-click="svc-hero-call">Book a free 15 minute call</a>
+        <a class="btn" href="#packages">See what I build</a>
+      </div>
+      <p class="note">Pricing is quoted after the call. Based in the UAE.</p>
+    </div>
+
+    <section id="packages" aria-labelledby="pk-h">
+      <h2 id="pk-h">What I build</h2>
+      <ul class="pk">
+        {services.map((s) => (
+          <li id={s.slug}>
+            <h3>{s.name}</h3>
+            <p>{s.outcome}.</p>
+            <span class="who">For: {s.forWho.charAt(0).toLowerCase() + s.forWho.slice(1)}</span>
+            <a class="btn" href={mail(`Request: ${s.name}`, s.name)} data-goatcounter-click={`svc-request-${s.slug}`}>Request this</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="how-h">
+      <h2 id="how-h">How it works</h2>
+      <ol class="steps">{steps.map(([t, d]) => <li><strong>{t}</strong><p>{d}</p></li>)}</ol>
+    </section>
+
+    <section aria-labelledby="why-h">
+      <h2 id="why-h">Who you would work with</h2>
+      <ul class="proof">
+        <li>I'm {profile.name}, an AI engineer and data scientist in the UAE. At a Dubai AI consultancy I took client use cases from a business conversation to a working prototype, for education and insurance clients.</li>
+        <li>I've built Python pipelines that scrape, clean and deduplicate prospect data and write a tailored first email for each, which is the lead pipeline package above.</li>
+        <li>I've analysed <a href="/#work">1.8 million Dubai property sales</a> and published research on generative AI, including a <a href={profile.publications[0].url}>2026 book chapter</a>.</li>
+        <li>Everything else is on my <a href="/">portfolio</a> and <a href={profile.contact.linkedin}>LinkedIn</a>.</li>
+      </ul>
+    </section>
+
+    <section class="call" id="call" aria-labelledby="call-h">
+      <h2 id="call-h">Tell me what slows your team down.</h2>
+      <p>Fifteen minutes, free, no obligation. Email me the basics and I'll reply with times.</p>
+      <div class="cta-row">
+        <a class="btn btn--go" href={mail('Free 15 minute call')} data-goatcounter-click="svc-footer-call">Book a free 15 minute call</a>
+        <a class="btn" href={profile.servicesPage} data-goatcounter-click="svc-linkedin-services">Request on LinkedIn</a>
+      </div>
+      <p class="note" style="margin-top:0.9rem">{profile.contact.email}</p>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>© {new Date().getFullYear()} {profile.name}</span><a href="/">yousufagha.github.io</a></div></footer>
+</body>
+</html>
