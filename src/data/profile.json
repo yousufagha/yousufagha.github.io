@@ -160,7 +160,7 @@
     },
     {
       "k": "Running",
-      "v": "The Emirates Villages Run Series 5Ks, with a first 10K planned for December or January"
+      "v": "Emirates Villages Run Series 5Ks: 36:18 on 28 Nov, from 43:00 in October. A first 10K next"
     }
   ],
   "journey": {
@@ -191,6 +191,10 @@
     {
       "label": "a published researcher",
       "href": "#research"
+    },
+    {
+      "label": "a 36-minute 5K runner",
+      "href": "#training"
     }
   ],
   "stack": [

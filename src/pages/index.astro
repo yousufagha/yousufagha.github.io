@@ -8,6 +8,7 @@ import profile from '../data/profile.json';
 import projectData from '../data/projects.json';
 import insights from '../data/insights.json';
 import ghStats from '../data/github-stats.json';
+import training from '../data/training.json';
 import { readFileSync } from 'node:fs';
 import { getCollection } from 'astro:content';
 
@@ -40,7 +41,7 @@ const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
 const blogLive = posts.length >= 3; /* the Blog link appears only once three posts are up */
 const sections = [
   ['about', 'About'], ['work', 'Projects'], ['experience', 'Experience'], ['stack', 'Stack'],
-  ['research', 'Research'], ['now', 'Now'], ['github', 'GitHub'], ['contact', 'Contact'],
+  ['research', 'Research'], ['training', 'Training'], ['now', 'Now'], ['github', 'GitHub'], ['contact', 'Contact'],
 ];
 const roleMail = `mailto:${profile.contact.email}?subject=${encodeURIComponent('Role for Yousuf Agha')}`;
 const stackGroups = profile.stack.map((g) => g.group);
@@ -94,6 +95,22 @@ const jsonLd = {
     })),
   ],
 };
+/* Training chart: 5K race times, faster at the top. */
+const TR = (() => {
+  const W = 640, H = 230, L = 52, R = 86, T = 22, B = 40;
+  const day = (s: string) => Date.parse(s) / 864e5;
+  const rs = training.races, d0 = day(rs[0].date), d1 = day(rs[rs.length - 1].date);
+  const lo = 35 * 60, hi = 44 * 60;
+  const x = (r: any) => L + ((day(r.date) - d0) / (d1 - d0)) * (W - L - R);
+  const y = (sec: number) => T + ((sec - lo) / (hi - lo)) * (H - T - B);
+  const pts = rs.map((r: any) => ({ ...r, cx: x(r), cy: y(r.sec) }));
+  const path = pts.map((p: any, i: number) => `${i ? 'L' : 'M'}${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`).join(' ');
+  const ticks = [36, 38, 40, 42, 44].map((m) => ({ m, y: y(m * 60) }));
+  const drop = rs[0].sec - rs[rs.length - 1].sec;
+  const weeks = Math.round((d1 - d0) / 7);
+  const fmtD = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return { W, H, L, R, T, B, pts, path, ticks, dropTxt: `${Math.floor(drop / 60)}:${String(drop % 60).padStart(2, '0')}`, weeks, fmtD };
+})();
 const initials = profile.name.split(' ').map((w: string) => w[0]).join('');
 
 /* Role durations, LinkedIn-style (inclusive months), from "Mon YYYY" strings. */
@@ -179,6 +196,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       --c-dubai: #FFB366;
       --c-beats: #FF5A6E;
       --c-runway: #E879F9;
+      --c-run: #2DA875;
       --g0: #1A1A1F; --g1: #173A2D; --g2: #1E6B4E; --g3: #2DA875; --g4: #5EE0A7;
       --serif: "Instrument Serif", Georgia, serif;
       --sans: "Geist", ui-sans-serif, system-ui, sans-serif;
@@ -201,6 +219,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       --c-dubai: #C2620C;
       --c-beats: #E11D48;
       --c-runway: #C026D3;
+      --c-run: #059669;
       --g0: #ECECEF; --g1: #BBF7D0; --g2: #4ADE80; --g3: #16A34A; --g4: #14532D;
       color-scheme: light;
     }
@@ -514,6 +533,37 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     html.boot-on .boot { display: block; position: fixed; inset: 0; z-index: 50; pointer-events: none; background: var(--bg); transition: opacity 560ms var(--ease); }
     html.boot-on .boot.resolve { opacity: 0; }
     .boot canvas { display: block; width: 100%; height: 100%; }
+
+    /* ---------- Training ---------- */
+    .tr-lede { max-width: 62ch; margin-bottom: 1.1rem; }
+    .tr-card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 1rem 1rem 0.6rem; position: relative; }
+    .tr-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+    .tr-head h3 { font: 500 0.9375rem/1.3 var(--sans); color: var(--ink); }
+    .tr-head .delta { font: 400 1.6rem/1 var(--serif); color: var(--ink); }
+    .tr-head .delta small { font: 400 0.75rem/1 var(--sans); color: var(--muted); margin-left: 0.35rem; }
+    .tr-note { font-size: 0.75rem; color: var(--muted); margin-top: 0.15rem; }
+    .tr-svg { display: block; width: 100%; height: auto; margin-top: 0.4rem; overflow: visible; }
+    .tr-svg .grid { stroke: var(--line); stroke-width: 1; }
+    .tr-svg .tick { font: 400 11px var(--sans); fill: var(--muted); }
+    .tr-svg .line { fill: none; stroke: var(--c-run); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tr-svg .pt { fill: var(--c-run); stroke: var(--surface); stroke-width: 2; }
+    .tr-svg .lab { font: 500 12px var(--sans); fill: var(--ink); }
+    .tr-svg .lab2 { font: 400 11px var(--sans); fill: var(--muted); }
+    .tr-svg .hit { fill: transparent; cursor: default; }
+    .tr-tip { position: absolute; pointer-events: none; background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 8px; padding: 0.45rem 0.6rem; font-size: 0.75rem; color: var(--ink-2); white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); opacity: 0; transition: opacity 120ms var(--ease); }
+    .tr-tip b { color: var(--ink); font-weight: 500; }
+    .tr-tip.on { opacity: 1; }
+    .tr-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
+    .tr-stats div { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0.75rem 0.85rem; display: grid; gap: 0.2rem; }
+    .tr-stats b { font: 400 1.75rem/1 var(--serif); color: var(--ink); }
+    .tr-stats span { font-size: 0.75rem; color: var(--muted); }
+    .tr-next { list-style: none; padding: 0; margin-top: 0.75rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+    .tr-next li { font-size: 0.8125rem; color: var(--ink); border-top: 2px solid var(--c-run); padding-top: 0.45rem; }
+    .tr-next li span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .tr-src { margin-top: 0.8rem; font-size: 0.75rem; color: var(--muted); }
+    @media (max-width: 40rem) { .tr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tr-next { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 40rem) { .tr-svg .tick { font-size: 20px; } .tr-svg .lab { font-size: 22px; } .tr-svg .lab2 { font-size: 19px; } .tr-svg .line { stroke-width: 3.5; } .tr-svg .pt { r: 8px; stroke-width: 3; } .tr-svg .minor text, .tr-svg .lab2 { display: none; } }
+    @media (prefers-reduced-motion: no-preference) { html.js .tr-svg .line { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 1100ms var(--ease); } html.js .tr-svg.drawn .line { stroke-dashoffset: 0; } html.js .tr-svg .pt { opacity: 0; transition: opacity 200ms var(--ease); transition-delay: calc(var(--i) * 260ms + 150ms); } html.js .tr-svg.drawn .pt { opacity: 1; } }
 
     /* ---------- Entrance: blur-fade, staggered ---------- */
     @media (prefers-reduced-motion: no-preference) {
@@ -893,6 +943,41 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
 
     <div class="band" aria-hidden="true"></div>
 
+    <section id="training" aria-labelledby="tr-h">
+      <div class="col inner sec-head"><h2 id="tr-h">Training</h2><span class="aside">Garmin, {TR.fmtD(training.from)} to {TR.fmtD(training.to)}</span></div>
+      <div class="rule"></div>
+      <div class="col inner sec-body">
+        <p class="tr-lede">I train the way I work: pick a number, plan the week, and test it in public. This autumn that number was my 5K time.</p>
+        <figure class="tr-card" id="tr-card">
+          <div class="tr-head">
+            <div><h3>5K race time, {training.series.replace(', 5K', '')}</h3><p class="tr-note">Higher on the chart is faster</p></div>
+            <p class="delta">{TR.dropTxt}<small>faster in {TR.weeks} weeks</small></p>
+          </div>
+          <svg class="tr-svg" viewBox={`0 0 ${TR.W} ${TR.H}`} role="img" aria-label={`5K race times: ${training.races.map((r) => `${r.name} ${r.time}`).join(', ')}`}>
+            {TR.ticks.map((t) => <g class={t.m % 4 ? 'minor' : ''}><line class="grid" x1={TR.L} x2={TR.W - TR.R + 30} y1={t.y} y2={t.y} /><text class="tick" x={TR.L - 10} y={t.y + 4} text-anchor="end">{t.m}:00</text></g>)}
+            {TR.pts.map((p) => <text class="tick" x={p.cx} y={TR.H - 12} text-anchor="middle">{TR.fmtD(p.date)}</text>)}
+            <path class="line" d={TR.path} pathLength="1000" style="--len:1000" />
+            {TR.pts.map((p, i) => <circle class="pt" cx={p.cx} cy={p.cy} r="5" style={`--i:${i}`} />)}
+            <text class="lab" x={TR.pts[0].cx + 8} y={TR.pts[0].cy - 12}>{TR.pts[0].time}</text>
+            <text class="lab" x={TR.pts[TR.pts.length - 1].cx + 12} y={TR.pts[TR.pts.length - 1].cy + 4}>{TR.pts[TR.pts.length - 1].time}</text>
+            <text class="lab2" x={TR.pts[TR.pts.length - 1].cx + 12} y={TR.pts[TR.pts.length - 1].cy + 19}>Best yet</text>
+            {TR.pts.map((p) => <rect class="hit" x={p.cx - 26} y={TR.T - 10} width="52" height={TR.H - TR.T - TR.B + 20} data-tip={`<b>${p.time}</b> · ${p.name}, ${TR.fmtD(p.date)}`} data-x={p.cx} data-y={p.cy} />)}
+          </svg>
+          <div class="tr-tip" aria-hidden="true"></div>
+        </figure>
+        <div class="tr-stats">
+          <div><b>{training.totals.runs}</b><span>runs in 8 weeks</span></div>
+          <div><b>{Math.round(training.totals.km)} km</b><span>run in 8 weeks</span></div>
+          <div><b>{training.races.length}</b><span>races</span></div>
+          <div><b>{training.totals.strength}</b><span>strength sessions</span></div>
+        </div>
+        <ul class="tr-next">{training.next.map((n) => <li><span>{n.k}</span>{n.v}</li>)}</ul>
+        <p class="tr-src">From my {training.source}, as of {training.asOf}.</p>
+      </div>
+    </section>
+
+    <div class="band" aria-hidden="true"></div>
+
     <section id="now" aria-labelledby="now-h">
       <div class="col inner sec-head"><h2 id="now-h">Now</h2><span class="aside">{profile.nowMonth}</span></div>
       <div class="rule"></div>
@@ -1022,6 +1107,16 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
           segs.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
         });
       });
+
+      /* Training chart: draw the line once it scrolls into view; hover shows each race */
+      var trSvg = document.querySelector('.tr-svg'), trTip = document.querySelector('.tr-tip'), trCard = document.getElementById('tr-card');
+      if (trSvg) {
+        if ('IntersectionObserver' in window) { var tio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { trSvg.classList.add('drawn'); tio.disconnect(); } }); }, { threshold: 0.4 }); tio.observe(trSvg); } else trSvg.classList.add('drawn');
+        trSvg.querySelectorAll('.hit').forEach(function (h) {
+          function show() { var vb = trSvg.viewBox.baseVal, sr = trSvg.getBoundingClientRect(), cr = trCard.getBoundingClientRect(), k = sr.width / vb.width; trTip.innerHTML = h.getAttribute('data-tip'); trTip.style.left = (sr.left - cr.left + (+h.getAttribute('data-x')) * k) + 'px'; trTip.style.top = (sr.top - cr.top + (+h.getAttribute('data-y')) * k) + 'px'; trTip.classList.add('on'); }
+          h.addEventListener('mouseenter', show); h.addEventListener('mouseleave', function () { trTip.classList.remove('on'); });
+        });
+      }
 
       var filters = document.querySelectorAll('[data-filter]');
       filters.forEach(function (f) {

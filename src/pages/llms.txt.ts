@@ -2,6 +2,7 @@
    as the page so it never drifts from what the site says. */
 import profile from '../data/profile.json';
 import projectData from '../data/projects.json';
+import training from '../data/training.json';
 
 export function GET() {
   const lines: string[] = [];
@@ -19,6 +20,7 @@ export function GET() {
     if (profile.servicesNote) lines.push(profile.servicesNote);
     for (const sv of profile.services) lines.push(`- ${sv.name}: ${sv.outcome}`);
   }
+  lines.push('', '## Training', `- ${training.series}: ${training.races.map((r) => `${r.time} (${r.date})`).join(', ')}. ${training.totals.runs} runs and ${training.totals.km} km from ${training.from} to ${training.to}.`);
   lines.push('', '## Projects');
   for (const p of projectData.projects) {
     const state = p.status === 'shipped' ? 'shipped' : 'in progress';
