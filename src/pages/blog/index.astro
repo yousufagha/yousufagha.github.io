@@ -1,0 +1,13 @@
+---
+import Blog from '../../layouts/Blog.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('blog')).filter((p) => !p.data.draft).sort((a, b) => +b.data.date - +a.data.date);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+<Blog title="Blog, Yousuf Agha" description="Notes on putting LLMs into production." noindex={posts.length < 3}>
+  <h1>Blog</h1>
+  <p class="meta">Notes on putting LLMs into production. <a href="/rss.xml">RSS</a></p>
+  <ul class="list">
+    {posts.map((p) => <li><a href={`/blog/${p.id}/`}><span class="meta">{fmt(p.data.date)}{p.data.tags.length ? ` · ${p.data.tags.join(', ')}` : ''}</span><h2>{p.data.title}</h2><p>{p.data.description}</p></a></li>)}
+  </ul>
+</Blog>

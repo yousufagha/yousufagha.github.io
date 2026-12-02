@@ -1,0 +1,15 @@
+---
+import Blog from '../../layouts/Blog.astro';
+import { getCollection, render } from 'astro:content';
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+<Blog title={`${post.data.title}, Yousuf Agha`} description={post.data.description}>
+  <h1>{post.data.title}</h1>
+  <p class="meta">{post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}{post.data.tags.length ? ` · ${post.data.tags.join(', ')}` : ''}</p>
+  <article class="post"><Content /></article>
+</Blog>

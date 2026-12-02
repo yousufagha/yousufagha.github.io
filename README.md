@@ -41,3 +41,12 @@ shown. To refresh manually, run the workflow from the Actions tab, or locally:
 ```
 python scripts/gen_contrib_svg.py yousufagha public/github-contribution.svg
 ```
+
+## Added Dec 2026
+
+- `profile.json` → `roles`: the rotating "I'm …" line; each role links to a section or job (`#job-<org>`).
+- `profile.json` → `stack`: the filterable Stack section. Only list tools you can explain for two minutes without notes.
+- `profile.json` → `services`: the "Work with me" cards (`{ "name", "outcome" }`). Empty list = section hidden.
+- `profile.json` → `goatcounter` (your GoatCounter code) and `showViewsFrom`: the view count under your name appears only once the total reaches that number. Empty code = no tracking script at all.
+- Blog: Markdown files in `src/content/blog/` (see the note there). RSS at `/rss.xml`. The header link appears once three non-draft posts exist.
+- Page-load sketch: about 1.2 s, once per browser session, skipped under reduced motion.
