@@ -95,22 +95,24 @@ const jsonLd = {
     })),
   ],
 };
-/* Training chart: 5K race times, faster at the top. */
+/* Training chart: every 5K since 2024, faster at the top, with the October 2026 plan marked. */
 const TR = (() => {
-  const W = 640, H = 250, L = 52, R = 86, T = 22, B = 40;
+  const W = 640, H = 260, L = 52, R = 70, T = 24, B = 40;
   const day = (s: string) => Date.parse(s) / 864e5;
-  const rs = training.efforts, d0 = day(rs[0].date), d1 = day(rs[rs.length - 1].date);
-  const lo = 30 * 60, hi = 90 * 60;
-  const x = (r: any) => L + ((day(r.date) - d0) / (d1 - d0)) * (W - L - R);
+  const rs = training.efforts, d0 = day('2024-04-15'), d1 = day('2026-12-05');
+  const lo = 30 * 60, hi = 120 * 60;
+  const x = (d: string) => L + ((day(d) - d0) / (d1 - d0)) * (W - L - R);
   const y = (sec: number) => T + ((sec - lo) / (hi - lo)) * (H - T - B);
-  const pts = rs.map((r: any) => ({ ...r, cx: x(r), cy: y(r.sec) }));
-  const path = pts.map((p: any, i: number) => `${i ? 'L' : 'M'}${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`).join(' ');
-  const ticks = [30, 45, 60, 75, 90].map((m) => ({ m, y: y(m * 60) }));
-  
-  const weeks = Math.round((d1 - d0) / 7);
-  const fmtD = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  const first = rs[0], last = rs[rs.length - 1];
-  return { W, H, L, R, T, B, pts, path, ticks, first, last, firstMin: Math.round(first.sec / 60), weeks, fmtD };
+  const pts = rs.map((r: any) => ({ ...r, cx: x(r.date), cy: y(r.sec) }));
+  const races = pts.filter((p: any) => p.kind === 'race');
+  const path = races.map((p: any, i: number) => `${i ? 'L' : 'M'}${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`).join(' ');
+  const ticks = [{ m: 30, t: '30 min' }, { m: 60, t: '1 hr' }, { m: 90, t: '1.5 hr' }, { m: 120, t: '2 hr' }].map((k) => ({ ...k, y: y(k.m * 60) }));
+  const years = ['2025-01-01', '2026-01-01'].map((d) => ({ d, x: x(d), t: d.slice(0, 4) }));
+  const plan = x('2026-10-06');
+  const slow = pts.reduce((a: any, b: any) => (b.sec > a.sec ? b : a));
+  const best = races[races.length - 1];
+  const fmtD = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return { W, H, L, R, T, B, pts, path, ticks, years, plan, slow, best, fmtD, x0: L, yTop: T, yBot: H - B };
 })();
 const initials = profile.name.split(' ').map((w: string) => w[0]).join('');
 
@@ -562,12 +564,19 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     .tr-stats div { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0.75rem 0.85rem; display: grid; gap: 0.2rem; }
     .tr-stats b { font: 400 1.75rem/1 var(--serif); color: var(--ink); }
     .tr-stats span { font-size: 0.75rem; color: var(--muted); }
+    .tr-svg .plan { fill: var(--c-run); opacity: 0.07; }
+    .tr-rec { list-style: none; padding: 0; margin-top: 0.75rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; }
+    .tr-rec li { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0.7rem 0.75rem; display: grid; gap: 0.15rem; align-content: start; }
+    .tr-rec .k { font-size: 0.75rem; color: var(--muted); }
+    .tr-rec b { font: 400 1.35rem/1.1 var(--serif); color: var(--ink); }
+    .tr-rec .w { font-size: 0.6875rem; color: var(--muted); line-height: 1.35; }
+    @media (max-width: 48rem) { .tr-rec { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .tr-next { list-style: none; padding: 0; margin-top: 0.75rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
     .tr-next li { font-size: 0.8125rem; color: var(--ink); border-top: 2px solid var(--c-run); padding-top: 0.45rem; }
     .tr-next li span { display: block; font-size: 0.75rem; color: var(--muted); }
     .tr-src { margin-top: 0.8rem; font-size: 0.75rem; color: var(--muted); }
     @media (max-width: 40rem) { .tr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tr-next { grid-template-columns: minmax(0, 1fr); } }
-    @media (max-width: 40rem) { .tr-svg .tick { font-size: 20px; } .tr-svg .lab { font-size: 22px; } .tr-svg .lab2 { font-size: 19px; } .tr-svg .line { stroke-width: 3.5; } .tr-svg .pt { r: 8px; stroke-width: 3; } .tr-svg .pt--train { stroke-width: 3; } .tr-svg .minor text, .tr-svg .lab2 { display: none; } }
+    @media (max-width: 40rem) { .tr-svg .tick { font-size: 20px; } .tr-svg .lab { font-size: 22px; } .tr-svg .lab2 { font-size: 19px; } .tr-svg .line { stroke-width: 3.5; } .tr-svg .pt { stroke-width: 3; } .tr-svg .pt--train { stroke-width: 2.5; r: 5px; } .tr-svg .pt:not(.pt--train) { r: 8px; } .tr-svg .plan-t { display: inline; font-size: 18px; } .tr-svg .minor text, .tr-svg .lab2 { display: none; } }
     @media (prefers-reduced-motion: no-preference) { html.js .tr-svg .line { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 1100ms var(--ease); } html.js .tr-svg.drawn .line { stroke-dashoffset: 0; } html.js .tr-svg .pt { opacity: 0; transition: opacity 200ms var(--ease); transition-delay: calc(var(--i) * 260ms + 150ms); } html.js .tr-svg.drawn .pt { opacity: 1; } }
 
     /* ---------- Entrance: blur-fade, staggered ---------- */
@@ -949,35 +958,39 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     <div class="band" aria-hidden="true"></div>
 
     <section id="training" aria-labelledby="tr-h">
-      <div class="col inner sec-head"><h2 id="tr-h">Training</h2><span class="aside">Garmin, {TR.fmtD(training.from)} to {TR.fmtD(training.to)}</span></div>
+      <div class="col inner sec-head"><h2 id="tr-h">Training</h2><span class="aside">Strava and Garmin, since {training.totals.since}</span></div>
       <div class="rule"></div>
       <div class="col inner sec-body">
-        <p class="tr-lede">I train the way I work: pick a number, plan the week, and test it in public. In October my first 5K on the watch took 86 minutes, and I walked all of it. Seven weeks later I raced one in 36.</p>
+        <p class="tr-lede">I started running in March 2023 with a beginner plan, and for a long time I was slow: {training.preOctOverHour} of my first {training.preOctCount} 5Ks took over an hour. In October 2026 I started training against a number. Seven weeks later I raced a 5K in 36 minutes.</p>
         <figure class="tr-card" id="tr-card">
           <div class="tr-head">
-            <div><h3>Every 5K on my watch</h3><p class="tr-note"><span class="key key--race"></span>Race <span class="key key--train"></span>Training 5K · higher is faster</p></div>
-            <p class="delta">{TR.firstMin} min → {TR.last.time}<small>in {TR.weeks} weeks</small></p>
+            <div><h3>Every 5K since 2024</h3><p class="tr-note"><span class="key key--race"></span>Race <span class="key key--train"></span>Training run · higher is faster</p></div>
+            <p class="delta">{training.slowest.time} → {TR.best.time}<small>slowest to fastest</small></p>
           </div>
-          <svg class="tr-svg" viewBox={`0 0 ${TR.W} ${TR.H}`} role="img" aria-label={`5K times: ${training.efforts.map((r) => `${r.name} ${r.time}`).join(', ')}`}>
-            {TR.ticks.map((t) => <g class={t.m % 30 ? 'minor' : ''}><line class="grid" x1={TR.L} x2={TR.W - TR.R + 30} y1={t.y} y2={t.y} /><text class="tick" x={TR.L - 10} y={t.y + 4} text-anchor="end">{t.m} min</text></g>)}
-            {TR.pts.filter((p, i) => i % 2 === 0 || i === TR.pts.length - 1).map((p) => <text class="tick" x={p.cx} y={TR.H - 12} text-anchor="middle">{TR.fmtD(p.date)}</text>)}
+          <svg class="tr-svg" viewBox={`0 0 ${TR.W} ${TR.H}`} role="img" aria-label={`${training.efforts.length} 5K runs from 2024 to 2026. Slowest ${training.slowest.time}, fastest ${TR.best.time} in a race on 28 November 2026.`}>
+            {TR.ticks.map((t) => <g class={t.m % 60 ? 'minor' : ''}><line class="grid" x1={TR.L} x2={TR.W - TR.R + 40} y1={t.y} y2={t.y} /><text class="tick" x={TR.L - 10} y={t.y + 4} text-anchor="end">{t.t}</text></g>)}
+            {TR.years.map((yv) => <g><line class="grid" x1={yv.x} x2={yv.x} y1={TR.yTop} y2={TR.yBot} stroke-dasharray="2 4" /><text class="tick" x={yv.x} y={TR.H - 12} text-anchor="middle">{yv.t}</text></g>)}
+            <rect class="plan" x={TR.plan} y={TR.yTop} width={TR.W - TR.R + 40 - TR.plan} height={TR.yBot - TR.yTop} />
+            <text class="lab2 plan-t" x={TR.plan - 6} y={TR.yTop + 12} text-anchor="end">Plan starts</text>
             <path class="line" d={TR.path} pathLength="1000" style="--len:1000" />
-            {TR.pts.map((p, i) => <circle class={`pt${p.kind === 'training' ? ' pt--train' : ''}`} cx={p.cx} cy={p.cy} r="5" style={`--i:${i}`} />)}
-            <text class="lab" x={TR.pts[0].cx + 10} y={TR.pts[0].cy + 4}>{TR.pts[0].time}</text><text class="lab2" x={TR.pts[0].cx + 10} y={TR.pts[0].cy + 19}>Walked it</text>
-            <text class="lab" x={TR.pts[TR.pts.length - 1].cx + 12} y={TR.pts[TR.pts.length - 1].cy + 4}>{TR.pts[TR.pts.length - 1].time}</text>
-            <text class="lab2" x={TR.pts[TR.pts.length - 1].cx + 12} y={TR.pts[TR.pts.length - 1].cy + 19}>Best yet</text>
-            {TR.pts.map((p) => <rect class="hit" x={p.cx - 26} y={TR.T - 10} width="52" height={TR.H - TR.T - TR.B + 20} data-tip={`<b>${p.time}</b> · ${p.name}${p.kind === 'race' ? '' : ` (${p.km} km)`}, ${TR.fmtD(p.date)}`} data-x={p.cx} data-y={p.cy} />)}
+            {TR.pts.map((p, i) => <circle class={`pt${p.kind === 'training' ? ' pt--train' : ''}`} cx={p.cx} cy={p.cy} r={p.kind === 'race' ? 5 : 3.5} style={`--i:${Math.min(i, 30) / 6}`} />)}
+            <text class="lab" x={TR.slow.cx + 9} y={TR.slow.cy + 4}>{TR.slow.time}</text>
+            <text class="lab2" x={TR.slow.cx + 9} y={TR.slow.cy + 19}>Slowest</text>
+            <text class="lab" x={TR.best.cx + 10} y={TR.best.cy + 4}>{TR.best.time}</text>
+            <text class="lab2" x={TR.best.cx + 10} y={TR.best.cy + 19}>Best yet</text>
+            {TR.pts.map((p) => <circle class="hit" cx={p.cx} cy={p.cy} r="9" data-tip={`<b>${p.time}</b> · ${p.kind === 'race' ? p.name : `${p.km} km training run`}, ${TR.fmtD(p.date)}`} data-x={p.cx} data-y={p.cy} />)}
           </svg>
           <div class="tr-tip" aria-hidden="true"></div>
         </figure>
         <div class="tr-stats">
-          <div><b>{training.totals.runs}</b><span>runs in 8 weeks</span></div>
-          <div><b>{Math.round(training.totals.km)} km</b><span>run in 8 weeks</span></div>
-          <div><b>{training.races.length}</b><span>races</span></div>
+          <div><b>{training.totals.runs}</b><span>runs since {training.totals.since}</span></div>
+          <div><b>{training.totals.km} km</b><span>run in total</span></div>
+          <div><b>{training.totals.bestYear.km} km</b><span>in {training.totals.bestYear.year}, my biggest year</span></div>
           <div><b>{training.totals.strength}</b><span>strength sessions</span></div>
         </div>
+        <ul class="tr-rec">{training.records.map((r) => <li><span class="k">{r.k}</span><b>{r.v}</b><span class="w">{r.when} · {r.note}</span></li>)}</ul>
         <ul class="tr-next">{training.next.map((n) => <li><span>{n.k}</span>{n.v}</li>)}</ul>
-        <p class="tr-src">From my {training.source}, as of {training.asOf}.</p>
+        <p class="tr-src">From Strava and my Garmin Forerunner 265, as of {training.asOf}. Race times are from Garmin; other runs use Strava moving time. One run on {training.excluded} is left out.</p>
       </div>
     </section>
 
