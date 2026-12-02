@@ -1,4 +1,12 @@
 ---
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/400-italic.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans-condensed/500.css';
+import '@fontsource/ibm-plex-sans-condensed/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import profile from '../data/profile.json';
 ---
 <!doctype html>
@@ -9,17 +17,14 @@ import profile from '../data/profile.json';
   <meta name="robots" content="noindex" />
   <title>{`Page not found, ${profile.name}`}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet" />
   <style>
     :root { --bg: #09090B; --ink: #EDEDEF; --ink-2: #B4B4BB; --muted: #85858F; --line: #2A2A31; --dxb: #FF8A5B; --mel: #7CB8FF; color-scheme: dark; }
     @media (prefers-color-scheme: light) { :root { --bg: #FAFAFA; --ink: #18181B; --ink-2: #3F3F46; --muted: #6B6B74; --line: #D9D9DE; --dxb: #E0622F; --mel: #2F6FD6; color-scheme: light; } }
     * { box-sizing: border-box; margin: 0; }
-    body { min-height: 100svh; display: grid; place-items: center; background: var(--bg); color: var(--ink-2); font: 400 1rem/1.6 "Geist", system-ui, sans-serif; padding: 1.5rem; }
+    body { min-height: 100svh; display: grid; place-items: center; background: var(--bg); color: var(--ink-2); font: 400 1rem/1.6 "IBM Plex Sans", system-ui, sans-serif; padding: 1.5rem; }
     main { max-width: 30rem; text-align: center; }
-    .code { font: 400 0.75rem/1 "Geist Mono", ui-monospace, monospace; letter-spacing: 0.1em; color: var(--muted); }
-    h1 { margin-top: 0.8rem; font: 400 clamp(2.2rem, 7vw, 3rem)/1.05 "Instrument Serif", Georgia, serif; color: var(--ink); }
+    .code { font: 400 0.75rem/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--muted); }
+    h1 { margin-top: 0.8rem; font: 600 clamp(2.2rem, 7vw, 3rem)/1.05 "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; letter-spacing: -0.015em; color: var(--ink); }
     .route { margin: 1.6rem auto; width: 12rem; height: 2.5rem; }
     p { margin-top: 0.4rem; }
     a { display: inline-block; margin-top: 1.4rem; padding: 0.6rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 0.875rem; }
