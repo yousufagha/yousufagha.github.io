@@ -28,7 +28,8 @@
       "points": [
         "Built Python pipelines to scrape prospect and company data from Apollo.io, then clean, deduplicate and structure it into a reliable dataset for the outreach workflow",
         "Automated outreach email generation and sending with Python and the GPT API, producing tailored copy for each prospect in place of manual drafting",
-        "Built Google Sheets dashboards to track client acquisition and conversion at each stage of the outreach funnel"
+        "Built Google Sheets dashboards to track client acquisition and conversion at each stage of the outreach funnel",
+        "Joined client meetings, kept track of client requirements and contributed to sales"
       ],
       "start": "Mar 2025",
       "end": "now"
@@ -118,10 +119,10 @@
       "url": null
     }
   ],
-  "headline": "I ship LLM products end to end.",
-  "lede": "AI engineer and data scientist in the UAE, open to roles across the UAE and remote.",
+  "headline": "I build production LLM systems, end to end.",
+  "lede": "AI engineer and data scientist in the UAE. I take AI from a business goal to a working system: fine-tuned models, prompt and evaluation pipelines, and the data pipelines that feed them.",
   "workRights": "UAE Golden Visa till 2032, so no sponsorship is needed. Also holds Australian work rights till March 2029.",
-  "availability": "Based in the UAE. Open to AI, data science and ML engineering roles in the UAE and remote.",
+  "availability": "Based in the UAE. Open to AI engineer, data and analytics, and technical pre-sales or solutions roles, in the UAE and remote.",
   "hiddenRepos": [
     "yousufagha/erp-reconciliation"
   ],
@@ -241,26 +242,38 @@
   "services": [
     {
       "name": "WhatsApp assistants",
-      "outcome": "Answer enquiries and pass serious leads to your team"
+      "outcome": "Answer enquiries and pass serious leads to your team",
+      "slug": "whatsapp",
+      "forWho": "Businesses that get customer enquiries on WhatsApp"
     },
     {
       "name": "Power BI dashboards",
-      "outcome": "Leads, sales and agent performance in one view"
+      "outcome": "Leads, sales and agent performance in one view",
+      "slug": "dashboards",
+      "forWho": "Sales teams and agencies tracking leads and agents"
     },
     {
       "name": "Lead pipelines",
-      "outcome": "Clean prospect lists with a personal first email each"
+      "outcome": "Clean prospect lists with a personal first email each",
+      "slug": "lead-pipelines",
+      "forWho": "Teams doing outbound sales"
     },
     {
       "name": "Document extraction",
-      "outcome": "Invoices and POs turned into clean spreadsheet rows"
+      "outcome": "Invoices and POs turned into clean spreadsheet rows",
+      "slug": "documents",
+      "forWho": "Finance and operations teams keying in invoices and POs"
     },
     {
       "name": "Restaurant review reports",
-      "outcome": "What your reviews say, by branch"
+      "outcome": "What your reviews say, by branch",
+      "slug": "reviews",
+      "forWho": "Restaurant groups with more than one branch"
     }
   ],
   "goatcounter": "yousufagha",
   "showViewsFrom": 1000,
-  "servicesNote": "Fixed price, agreed before work starts. Book a free 15 minute call to scope yours."
+  "servicesNote": "Fixed price, agreed before work starts. Book a free 15 minute call to scope yours.",
+  "openTo": "AI engineer, data and analytics, and technical pre-sales or solutions roles, in the UAE and remote",
+  "servicesPage": "https://www.linkedin.com/services/page/228b95348b331a9394/"
 }

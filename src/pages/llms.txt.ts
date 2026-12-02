@@ -15,7 +15,7 @@ export function GET() {
   lines.push('', '## Stack');
   for (const g of profile.stack ?? []) lines.push(`- ${g.group}: ${g.items.join(', ')}`);
   if ((profile.services ?? []).length) {
-    lines.push('', '## Freelance services (UAE)');
+    lines.push('', '## Freelance services (UAE)', 'Details and booking: https://yousufagha.github.io/services/');
     if (profile.servicesNote) lines.push(profile.servicesNote);
     for (const sv of profile.services) lines.push(`- ${sv.name}: ${sv.outcome}`);
   }
