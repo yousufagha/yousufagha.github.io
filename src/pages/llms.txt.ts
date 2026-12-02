@@ -12,6 +12,13 @@ export function GET() {
   for (const e of profile.evidence) lines.push(`- ${e.label}: ${e.value}`);
   lines.push('', '## Now');
   for (const n of profile.now ?? []) lines.push(`- ${n.k}: ${n.v}`);
+  lines.push('', '## Stack');
+  for (const g of profile.stack ?? []) lines.push(`- ${g.group}: ${g.items.join(', ')}`);
+  if ((profile.services ?? []).length) {
+    lines.push('', '## Freelance services (UAE)');
+    if (profile.servicesNote) lines.push(profile.servicesNote);
+    for (const sv of profile.services) lines.push(`- ${sv.name}: ${sv.outcome}`);
+  }
   lines.push('', '## Projects');
   for (const p of projectData.projects) {
     const state = p.status === 'shipped' ? 'shipped' : 'in progress';
