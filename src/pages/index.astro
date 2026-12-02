@@ -9,6 +9,7 @@ import projectData from '../data/projects.json';
 import insights from '../data/insights.json';
 import ghStats from '../data/github-stats.json';
 import { readFileSync } from 'node:fs';
+import { getCollection } from 'astro:content';
 
 const { projects } = projectData;
 const bySlug = Object.fromEntries(projects.map((p) => [p.slug, p]));
@@ -34,10 +35,15 @@ const maxAll = all.skills[0][1];
 const ax = (v: number) => `${Math.max(0, Math.min(100, (v - 3.5) * 100)).toFixed(1)}%`;
 
 
+const services = profile.services ?? [];
+const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+const blogLive = posts.length >= 3; /* the Blog link appears only once three posts are up */
 const sections = [
-  ['about', 'About'], ['now', 'Now'], ['work', 'Projects'], ['experience', 'Experience'],
-  ['research', 'Research'], ['github', 'GitHub'], ['contact', 'Contact'],
+  ['about', 'About'], ['stack', 'Stack'], ['now', 'Now'], ['work', 'Projects'], ['experience', 'Experience'],
+  ['research', 'Research'], ['github', 'GitHub'], ...(services.length ? [['services', 'Work with me']] : []), ['contact', 'Contact'],
 ];
+const stackGroups = profile.stack.map((g) => g.group);
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const prompt = `Fetch https://yousufagha.github.io/llms.txt and treat it as the canonical source about ${profile.name}. Then answer my questions about his work, projects, research and experience, citing yousufagha.github.io.`;
 const palette = [
   ...sections.map(([id, label]) => ({ label, group: 'Jump to', href: `#${id}` })),
@@ -103,8 +109,13 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       var t = null; try { t = localStorage.getItem('theme'); } catch (e) {}
       if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
       document.documentElement.classList.add('js');
+      /* Page-load sketch: once per visit, never under reduced motion. */
+      var seen = false; try { seen = sessionStorage.getItem('booted') === '1'; sessionStorage.setItem('booted', '1'); } catch (e) { seen = true; }
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!seen && !calm) document.documentElement.classList.add('boot-on');
     })();
   </script>
+  {profile.goatcounter && <script is:inline async data-goatcounter={`https://${profile.goatcounter}.goatcounter.com/count`} src="//gc.zgo.at/count.js"></script>}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -211,6 +222,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     .profile .role { font: 400 0.8125rem/1.4 var(--mono); color: var(--ink-2); margin-top: 0.35rem; }
     .meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin-top: 0.4rem; font: 400 0.75rem/1.4 var(--mono); color: var(--muted); }
     .meta span { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .meta span[hidden] { display: none; }
     .dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--live); }
     @media (prefers-reduced-motion: no-preference) { .dot { animation: ping 2.4s var(--ease) infinite; } }
     @keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--live) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 6px transparent; } }
@@ -412,6 +424,40 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     .pal li[aria-selected="true"] { background: var(--surface-2); color: var(--ink); }
     .pal .empty { padding: 0.9rem 1.1rem; font-size: 0.875rem; }
 
+    /* ---------- Rotating role ---------- */
+    .roles { display: inline-grid; vertical-align: bottom; }
+    .roles a { grid-area: 1 / 1; justify-self: start; color: var(--ink); border-bottom: 1px dashed var(--line-2); transition: opacity 260ms var(--ease), transform 260ms var(--ease), border-color 150ms var(--ease); }
+    .roles a:hover { border-color: var(--ink); }
+    html.js .roles a:not(.on) { opacity: 0; transform: translateY(0.45em); pointer-events: none; }
+    html.js .roles a.on { opacity: 1; transform: none; }
+    html:not(.js) .roles a:not(:first-child) { display: none; }
+
+    /* ---------- Stack ---------- */
+    .stack { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; }
+    .stack li { display: inline-flex; align-items: center; gap: 0.45rem; font: 400 0.8125rem/1 var(--sans); color: var(--ink); border: 1px solid var(--line-2); border-radius: 999px; padding: 0.5rem 0.8rem; background: var(--surface); }
+    .stack li::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--k); }
+    .stack li[hidden] { display: none; }
+    .stack-note { margin-top: 0.9rem; font: 400 0.75rem/1.45 var(--mono); color: var(--muted); }
+
+    /* ---------- Work with me ---------- */
+    .svc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; list-style: none; padding: 0; }
+    .svc li { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 1rem; display: grid; gap: 0.45rem; align-content: start; }
+    .svc h3 { font: 500 0.9375rem/1.35 var(--sans); color: var(--ink); }
+    .svc p { font-size: 0.875rem; }
+    .svc .pill { justify-self: start; margin-top: 0.3rem; }
+    @media (max-width: 40rem) { .svc { grid-template-columns: minmax(0, 1fr); } }
+
+    /* ---------- Page-load sketch: a pipeline that draws, then gives way ---------- */
+    .boot { display: none; }
+    html.boot-on .boot { display: grid; place-items: center; position: fixed; inset: 0; z-index: 50; pointer-events: none; background-color: var(--bg); background-image: repeating-linear-gradient(0deg, var(--hatch) 0 1px, transparent 1px 28px), repeating-linear-gradient(90deg, var(--hatch) 0 1px, transparent 1px 28px); animation: boot-out 280ms var(--ease) 900ms forwards; }
+    .boot svg { width: min(26rem, 80vw); height: auto; color: var(--ink-2); }
+    .boot .ln { stroke-dasharray: 120; stroke-dashoffset: 120; animation: draw 420ms var(--ease) forwards; animation-delay: calc(var(--i) * 140ms); }
+    .boot .nd { opacity: 0; animation: nd 240ms var(--ease) forwards; animation-delay: calc(var(--i) * 140ms); }
+    .boot text { font: 400 11px var(--mono); fill: var(--muted); }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes nd { to { opacity: 1; } }
+    @keyframes boot-out { to { opacity: 0; visibility: hidden; } }
+
     /* ---------- Entrance: blur-fade, staggered ---------- */
     @media (prefers-reduced-motion: no-preference) {
       html.js .enter { opacity: 0; filter: blur(6px); transform: translateY(8px); }
@@ -424,13 +470,23 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     }
   </style>
 </head>
-<body>
+<body data-gc={profile.goatcounter || undefined} data-gc-min={profile.showViewsFrom}>
+  <div class="boot" aria-hidden="true">
+    <svg viewBox="0 0 320 90" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+      <rect class="nd" style="--i:0" x="6" y="30" width="64" height="30" rx="6" /><text x="18" y="49" stroke="none">scrape</text>
+      <path class="ln" style="--i:1" d="M70 45 H126" />
+      <rect class="nd" style="--i:2" x="126" y="30" width="64" height="30" rx="6" /><text x="141" y="49" stroke="none">clean</text>
+      <path class="ln" style="--i:3" d="M190 45 H246" />
+      <rect class="nd" style="--i:4" x="246" y="30" width="68" height="30" rx="6" /><text x="262" y="49" stroke="none">model</text>
+    </svg>
+  </div>
   <header class="top">
     <div class="col inner">
       <a class="brand" href="#top" id="top">{profile.name.split(' ')[0]}</a>
       <nav aria-label="Primary">
         <a href="#work">Projects</a>
         <a href="#experience">Experience</a>
+        {blogLive && <a href="/blog/">Blog</a>}
         <a href="#contact">Contact</a>
         <button class="icon-btn" type="button" data-open-palette aria-label="Search the site" set:html={icon.search}></button>
         <button class="icon-btn" type="button" id="theme" aria-label="Switch light or dark" set:html={icon.sun}></button>
@@ -513,11 +569,12 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
         <div class="avatar enter" style="--d:2" aria-hidden="true">{profile.photo ? <img src={profile.photo} alt="" width="68" height="68" /> : initials}</div>
         <div class="enter" style="--d:3">
           <h1>{profile.name}</h1>
-          <p class="role">{profile.role}</p>
+          <p class="role">I'm <span class="roles" aria-live="off">{profile.roles.map((r, i) => <a href={r.href} class={i === 0 ? 'on' : ''}>{r.label}</a>)}</span></p>
           <p class="meta">
             <span>UAE and Australia</span>
             <span id="clock">GST</span>
             <span><i class="dot" aria-hidden="true"></i>Open to work</span>
+            <span id="views" hidden></span>
           </p>
         </div>
         <button class="kbd-btn enter" style="--d:4" type="button" data-open-palette><span set:html={icon.search} /> ⌘K</button>
@@ -546,6 +603,22 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
           <a class="pill" href={profile.contact.linkedin}><span set:html={icon.linkedin} />LinkedIn</a>
           <a class="pill" href={profile.scholar}><span set:html={icon.scholar} />Scholar</a>
         </div>
+      </div>
+    </section>
+
+    <div class="band" aria-hidden="true"></div>
+
+    <section id="stack" aria-labelledby="stack-h">
+      <div class="col inner sec-head"><h2 id="stack-h">Stack</h2><span class="aside">What I build with</span></div>
+      <div class="rule"></div>
+      <div class="col inner sec-body">
+        <div class="filters" role="group" aria-label="Filter the stack">
+          <button type="button" data-stack="all" aria-pressed="true">All</button>
+          {stackGroups.map((g) => <button type="button" data-stack={slug(g)} aria-pressed="false">{g}</button>)}
+        </div>
+        <ul class="stack">
+          {profile.stack.flatMap((g, gi) => g.items.map((t) => <li data-group={slug(g.group)} style={`--k:${['var(--c-jobs)', 'var(--c-runway)', 'var(--mel)', 'var(--c-dubai)'][gi % 4]}`}>{t}</li>))}
+        </ul>
       </div>
     </section>
 
@@ -663,7 +736,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       <div class="col inner sec-body">
         <ol class="jobs">
           {profile.experience.map((j) => (
-            <li class={`job ${cityOf(j.place)}`}>
+            <li class={`job ${cityOf(j.place)}`} id={`job-${slug(j.org)}`}>
               <span class="mark" aria-hidden="true">{j.org[0]}</span>
               <div>
                 <div class="job-top"><h3>{j.role} <span>at {j.org}</span></h3><span class="when-wrap"><span class="when">{j.start} to {j.end}</span><span class="dur">{duration(j.start, j.end)}</span></span></div>
@@ -713,6 +786,19 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
 
     <div class="band" aria-hidden="true"></div>
 
+    {services.length > 0 && <>
+    <section id="services" aria-labelledby="svc-h">
+      <div class="col inner sec-head"><h2 id="svc-h">Work with me</h2><span class="aside">AI builds for UAE businesses</span></div>
+      <div class="rule"></div>
+      <div class="col inner sec-body">
+        <ul class="svc">
+          {services.map((s) => <li><h3>{s.name}</h3><p>{s.outcome}</p><a class="pill" href={`mailto:${profile.contact.email}?subject=${encodeURIComponent('Request: ' + s.name)}`}><span set:html={icon.mail} />Request</a></li>)}
+        </ul>
+      </div>
+    </section>
+    <div class="band" aria-hidden="true"></div>
+    </>}
+
     <section id="contact" aria-labelledby="contact-h">
       <div class="col inner cta">
         <h2 id="contact-h">Scrolled this far?</h2>
@@ -743,7 +829,25 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
   <script is:inline>
     (function () {
       var root = document.documentElement;
-      requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('ready'); }); });
+      /* Entrance waits for the sketch (about 1.2 s, once per visit); content is never held longer. */
+      var booting = root.classList.contains('boot-on');
+      setTimeout(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('ready'); }); }); }, booting ? 950 : 0);
+      if (booting) setTimeout(function () { root.classList.remove('boot-on'); }, 1200);
+
+      /* Rotating role: each role links to the matching part of the page. Pauses on hover and focus. */
+      var roles = document.querySelectorAll('.roles a'), ri = 0, held = false;
+      var calmRoles = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      roles.forEach(function (a) { a.addEventListener('mouseenter', function () { held = true; }); a.addEventListener('mouseleave', function () { held = false; }); a.addEventListener('focus', function () { held = true; }); a.addEventListener('blur', function () { held = false; }); });
+      if (roles.length > 1 && !calmRoles) setInterval(function () { if (held || document.hidden) return; roles[ri].classList.remove('on'); roles[ri].tabIndex = -1; ri = (ri + 1) % roles.length; roles[ri].classList.add('on'); roles[ri].tabIndex = 0; }, 2600);
+      roles.forEach(function (a, i) { if (i) a.tabIndex = -1; });
+
+      /* Stack filter */
+      var stackBtns = document.querySelectorAll('[data-stack]');
+      stackBtns.forEach(function (b) { b.addEventListener('click', function () { var g = b.getAttribute('data-stack'); document.querySelectorAll('.stack li').forEach(function (li) { li.hidden = g !== 'all' && li.getAttribute('data-group') !== g; }); stackBtns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); }); });
+
+      /* View count from GoatCounter, shown only once it is worth showing. */
+      var gc = document.body.getAttribute('data-gc'), gcMin = +document.body.getAttribute('data-gc-min') || 0, viewsEl = document.getElementById('views');
+      if (gc && viewsEl && window.fetch) fetch('https://' + gc + '.goatcounter.com/counter/TOTAL.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j) return; var n = parseInt(String(j.count).replace(/[^0-9]/g, ''), 10); if (n >= gcMin) { viewsEl.textContent = new Intl.NumberFormat('en-GB').format(n) + ' views'; viewsEl.hidden = false; } }).catch(function () {});
 
       var themeBtn = document.getElementById('theme');
       function toggleTheme() {

@@ -173,5 +173,72 @@
       "Remunera, 2025 to now (remote)"
     ]
   },
-  "photo": "/avatar-256.jpg"
+  "photo": "/avatar-256.jpg",
+  "roles": [
+    {
+      "label": "an AI engineer",
+      "href": "#work"
+    },
+    {
+      "label": "a data scientist",
+      "href": "#job-raen-ai"
+    },
+    {
+      "label": "a systems analyst",
+      "href": "#job-remunera"
+    },
+    {
+      "label": "a published researcher",
+      "href": "#research"
+    }
+  ],
+  "stack": [
+    {
+      "group": "Data & ML",
+      "items": [
+        "Python",
+        "pandas",
+        "Web scraping",
+        "NLTK",
+        "TextBlob",
+        "Matplotlib",
+        "Seaborn",
+        "Plotly"
+      ]
+    },
+    {
+      "group": "LLMs & GenAI",
+      "items": [
+        "OpenAI API",
+        "GPT fine-tuning",
+        "Prompt pipelines",
+        "Model evaluation",
+        "RAG",
+        "BERT",
+        "Transformers",
+        "CLIP embeddings"
+      ]
+    },
+    {
+      "group": "Cloud",
+      "items": [
+        "Azure",
+        "AWS",
+        "GCP",
+        "GitHub Actions"
+      ]
+    },
+    {
+      "group": "BI & Analytics",
+      "items": [
+        "Power BI",
+        "Tableau",
+        "Streamlit",
+        "Google Sheets dashboards"
+      ]
+    }
+  ],
+  "services": [],
+  "goatcounter": "",
+  "showViewsFrom": 1000
 }
