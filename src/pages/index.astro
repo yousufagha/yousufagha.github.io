@@ -97,28 +97,24 @@ const jsonLd = {
     })),
   ],
 };
-/* Training chart: personal-best progression from the slowest 5K, over every other 5K, faster at the top. */
+/* Training chart: a staircase of personal bests from the slowest 5K, evenly spaced, taller is faster. */
 const TR = (() => {
-  const W = 640, H = 270, L = 52, R = 74, T = 26, B = 40;
-  const day = (s: string) => Date.parse(s) / 864e5;
-  const start = training.slowest.date;
-  const rs = training.efforts.filter((r: any) => r.date >= start);
-  const d0 = day('2024-09-20'), d1 = day('2026-12-08');
-  const lo = 30 * 60, hi = 120 * 60;
-  const x = (d: string) => L + ((day(d) - d0) / (d1 - d0)) * (W - L - R);
-  const y = (sec: number) => T + ((sec - lo) / (hi - lo)) * (H - T - B);
+  const W = 640, H = 310, L = 18, R = 18, T = 80, B = 60;
+  const rs = training.efforts.filter((r: any) => r.date >= training.slowest.date);
   let best = Infinity; const pbs: any[] = [];
-  const pts = rs.map((r: any) => { const pb = r.sec < best; if (pb) best = r.sec; const p = { ...r, pb, cx: x(r.date), cy: y(r.sec) }; if (pb) pbs.push(p); return p; });
-  const endX = x('2026-12-02');
-  /* step line: hold each best flat until it is beaten, then drop */
-  const path = pbs.map((p, i) => (i ? `H${p.cx.toFixed(1)} V${p.cy.toFixed(1)}` : `M${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`)).join(' ') + ` H${endX.toFixed(1)}`;
-  const ticks = [{ m: 30, t: '30 min' }, { m: 60, t: '1 hr' }, { m: 90, t: '1.5 hr' }, { m: 120, t: '2 hr' }].map((k) => ({ ...k, y: y(k.m * 60) }));
-  const years = ['2025-01-01', '2026-01-01'].map((d) => ({ x: x(d), t: d.slice(0, 4) }));
-  const plan = x('2026-10-06');
-  const first = pbs[0], last = pbs[pbs.length - 1];
-  const times = (first.sec / last.sec).toFixed(1);
-  const fmtD = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  return { W, H, L, R, T, B, pts, pbs, path, ticks, years, plan, first, last, times, beaten: pbs.length - 1, fmtD, yTop: T, yBot: H - B, right: W - R + 44 };
+  rs.forEach((r: any) => { if (r.sec < best) { best = r.sec; pbs.push(r); } });
+  const n = pbs.length, slot = (W - L - R) / n, bw = slot * 0.58, base = H - B, maxH = base - T;
+  const fastest = pbs[n - 1].sec;
+  const bars = pbs.map((p, i) => { const h = maxH * (fastest / p.sec); const cx = L + slot * i + slot / 2; return { ...p, i, cx, x: cx - bw / 2, w: bw, y: base - h, h, last: i === n - 1 }; });
+  const planI = bars.findIndex((b) => b.date >= '2026-10-06');
+  const planX = planI > 0 ? (bars[planI - 1].cx + bars[planI].cx) / 2 : null;
+  const recent = bars.slice(-3);
+  const d = (s: string) => new Date(s);
+  const day = (s: string) => d(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const yr = (s: string) => String(d(s).getFullYear());
+  const fmtD = (s: string) => d(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const first = pbs[0], last = pbs[n - 1];
+  return { W, H, L, R, T, B, base, bars, planX, recent, day, yr, fmtD, first, last, times: (first.sec / last.sec).toFixed(1), beaten: n - 1 };
 })();
 const initials = profile.name.split(' ').map((w: string) => w[0]).join('');
 
@@ -571,6 +567,14 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     .tr-stats b { font: 400 1.75rem/1 var(--serif); color: var(--ink); }
     .tr-stats span { font-size: 0.75rem; color: var(--muted); }
     .tr-svg .plan { fill: var(--c-run); opacity: 0.07; }
+    .tr-steps .bar rect { fill: var(--c-run); fill-opacity: 0.42; }
+    .tr-steps .bar--now rect { fill-opacity: 1; }
+    .tr-steps .plan-line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+    .tr-steps .bracket path { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+    .tr-steps .tick--yr { fill: var(--muted); opacity: 0.7; }
+    @media (prefers-reduced-motion: no-preference) { html.js .tr-steps .bar rect { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform 700ms var(--ease); transition-delay: calc(var(--i) * 110ms); } html.js .tr-steps.drawn .bar rect { transform: none; } html.js .tr-steps .bar text, html.js .tr-steps .bracket, html.js .tr-steps .plan-line { opacity: 0; transition: opacity 300ms var(--ease); transition-delay: calc(var(--i, 7) * 110ms + 450ms); } html.js .tr-steps.drawn .bar text, html.js .tr-steps.drawn .bracket, html.js .tr-steps.drawn .plan-line { opacity: 1; } }
+    @media (max-width: 40rem) { .tr-steps .lab { font-size: 21px; } .tr-steps .tick { font-size: 18px; transform: translateY(9px); } .tr-steps .tick--yr { transform: translateY(18px); } .tr-steps .bracket { transform: translateY(-16px); } .tr-steps .bracket .lab { font-size: 19px; } .tr-steps .lab2 { display: none; } }
+
     .tr-svg .pt--other { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-opacity: 0.6; }
     .tr-svg .line--pb { stroke-width: 2.5; }
     .tr-kpis { display: flex; gap: 1.1rem; }
@@ -768,7 +772,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
         <div class="avatar enter" style="--d:2" aria-hidden="true">{profile.photo ? <img src={profile.photo} alt="" width="68" height="68" /> : initials}</div>
         <div class="enter" style="--d:3">
           <h1>{profile.name}</h1>
-          <p class="role">I'm <span class="sel"><span class="roles" aria-live="off">{profile.roles.map((r, i) => <a href={r.href} class={i === 0 ? 'on' : ''} title={`Jump to ${r.href === '#research' ? 'research' : r.href === '#work' ? 'projects' : 'this role'}`}>{r.label}</a>)}</span><i class="h tl"></i><i class="h tr"></i><i class="h bl"></i><i class="h br"></i><span class="cursor" aria-hidden="true"><svg viewBox="0 0 12 14" width="11" height="13"><path d="M1 1l9.5 5.2-4.3 1.1L4.3 12z" fill="currentColor" stroke="var(--bg)" stroke-width="1"/></svg><b>{profile.name.split(' ')[0]}</b></span></span></p>
+          <p class="role">I'm <span class="sel"><span class="roles" aria-live="off">{profile.roles.map((r, i) => <a href={r.href} class={i === 0 ? 'on' : ''} title="Jump to the evidence">{r.label}</a>)}</span><i class="h tl"></i><i class="h tr"></i><i class="h bl"></i><i class="h br"></i><span class="cursor" aria-hidden="true"><svg viewBox="0 0 12 14" width="11" height="13"><path d="M1 1l9.5 5.2-4.3 1.1L4.3 12z" fill="currentColor" stroke="var(--bg)" stroke-width="1"/></svg><b>{profile.name.split(' ')[0]}</b></span></span></p>
           <p class="meta">
             <span>UAE and Australia</span>
             <span id="clock">GST</span>
@@ -846,7 +850,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
           ); })()}
 
           {bySlug['job-market-insights'] && (() => { const p = bySlug['job-market-insights']; return (
-            <article class="card card--wide" data-tags="data" style="--c:var(--c-jobs)">
+            <article class="card card--wide" data-tags="data" style="--c:var(--c-jobs)" id="proj-job-market-insights">
               <div class="preview" id="explorer">
                 <div class="badges"><span class="badge badge--live">Shipped</span><span class="badge badge--data">Live data</span></div>
                 <div class="seg" role="group" aria-label="Filter by state">
@@ -989,22 +993,20 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
         <p class="tr-lede">I started slow. {training.preOctOverHour} of my first {training.preOctCount} 5Ks took over an hour, and the slowest took {training.slowest.time}. Since then I have beaten my own best {TR.beaten} times. The last three came in six weeks this autumn, once I started training against a number.</p>
         <figure class="tr-card" id="tr-card">
           <div class="tr-head">
-            <div><h3>My 5K best, from my slowest run</h3><p class="tr-note"><span class="key key--race"></span>New personal best <span class="key key--train"></span>Other 5K runs · higher is faster</p></div>
+            <div><h3>Every time I beat my own 5K best</h3><p class="tr-note">From my slowest run · taller is faster</p></div>
             <div class="tr-kpis"><p><b>{TR.beaten}</b><span>new bests</span></p><p><b>{TR.times}×</b><span>faster</span></p></div>
           </div>
-          <svg class="tr-svg" viewBox={`0 0 ${TR.W} ${TR.H}`} role="img" aria-label={`Personal best 5K over time: ${TR.pbs.map((p) => `${p.time} on ${TR.fmtD(p.date)}`).join(', ')}.`}>
-            {TR.ticks.map((t) => <g class={t.m % 60 ? 'minor' : ''}><line class="grid" x1={TR.L} x2={TR.right} y1={t.y} y2={t.y} /><text class="tick" x={TR.L - 10} y={t.y + 4} text-anchor="end">{t.t}</text></g>)}
-            {TR.years.map((yv) => <g><line class="grid" x1={yv.x} x2={yv.x} y1={TR.yTop} y2={TR.yBot} stroke-dasharray="2 4" /><text class="tick" x={yv.x} y={TR.H - 12} text-anchor="middle">{yv.t}</text></g>)}
-            <rect class="plan" x={TR.plan} y={TR.yTop} width={TR.right - TR.plan} height={TR.yBot - TR.yTop} />
-            <text class="lab2 plan-t" x={TR.plan - 6} y={TR.yBot - 8} text-anchor="end">Training plan</text>
-            {TR.pts.filter((p) => !p.pb).map((p) => <circle class="pt pt--other" cx={p.cx} cy={p.cy} r="3" />)}
-            <path class="line line--pb" d={TR.path} pathLength="1000" style="--len:1000" />
-            {TR.pbs.map((p, i) => <circle class="pt pt--pb" cx={p.cx} cy={p.cy} r="5" style={`--i:${i}`} />)}
-            <text class="lab" x={TR.pbs[1].cx + 10} y={TR.first.cy + 4}>{TR.first.time}</text>
-            <text class="lab2" x={TR.pbs[1].cx + 10} y={TR.first.cy - 10}>Slowest, the start</text>
-            <text class="lab" x={TR.last.cx + 10} y={TR.last.cy + 4}>{TR.last.time}</text>
-            <text class="lab2" x={TR.last.cx + 10} y={TR.last.cy + 19}>Best now</text>
-            {TR.pts.map((p) => <circle class="hit" cx={p.cx} cy={p.cy} r="9" data-tip={`<b>${p.time}</b>${p.pb ? ' · new best' : ''} · ${p.kind === 'race' ? p.name : `${p.km} km run`}, ${TR.fmtD(p.date)}`} data-x={p.cx} data-y={p.cy} />)}
+          <svg class="tr-svg tr-steps" viewBox={`0 0 ${TR.W} ${TR.H}`} role="img" aria-label={`Personal bests over time: ${TR.bars.map((p) => `${p.time} on ${TR.fmtD(p.date)}`).join(', ')}.`}>
+            <line class="grid" x1={TR.L} x2={TR.W - TR.R} y1={TR.base + 0.5} y2={TR.base + 0.5} />
+            {TR.planX && <g><line class="plan-line" x1={TR.planX} x2={TR.planX} y1={TR.T - 62} y2={TR.base} /><text class="lab2" x={TR.planX - 6} y={TR.T - 54} text-anchor="end">Training plan starts</text></g>}
+            {TR.recent.length === 3 && <g class="bracket"><path d={`M${TR.recent[0].x} ${TR.T - 26} v-6 H${TR.recent[2].x + TR.recent[2].w} v6`} /><text class="lab" x={(TR.recent[0].x + TR.recent[2].x + TR.recent[2].w) / 2} y={TR.T - 38} text-anchor="middle">3 new bests in 6 weeks</text></g>}
+            {TR.bars.map((p) => <g class={`bar${p.last ? ' bar--now' : ''}`} style={`--i:${p.i}`}>
+              <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="4" />
+              <text class="lab" x={p.cx} y={p.y - 9} text-anchor="middle">{p.time}</text>
+              <text class="tick" x={p.cx} y={TR.base + 18} text-anchor="middle">{TR.day(p.date)}</text>
+              <text class="tick tick--yr" x={p.cx} y={TR.base + 33} text-anchor="middle">{TR.yr(p.date)}</text>
+            </g>)}
+            {TR.bars.map((p) => <rect class="hit" x={p.x - 6} y={TR.T - 10} width={p.w + 12} height={TR.base - TR.T + 10} data-tip={`<b>${p.time}</b> · ${p.i === 0 ? 'slowest, the start' : 'new best'} · ${p.kind === 'race' ? p.name : `${p.km} km run`}, ${TR.fmtD(p.date)}`} data-x={p.cx} data-y={p.y} />)}
           </svg>
           <div class="tr-tip" aria-hidden="true"></div>
         </figure>
