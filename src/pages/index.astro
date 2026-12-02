@@ -41,7 +41,7 @@ const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
 const blogLive = posts.length >= 3; /* the Blog link appears only once three posts are up */
 const sections = [
   ['about', 'About'], ['work', 'Projects'], ['experience', 'Experience'], ['stack', 'Stack'],
-  ['research', 'Research'], ['training', 'Training'], ['now', 'Now'], ['github', 'GitHub'], ['contact', 'Contact'],
+  ['research', 'Research'], ['github', 'GitHub'], ['training', 'Training'], ['now', 'Now'], ['contact', 'Contact'],
 ];
 const roleMail = `mailto:${profile.contact.email}?subject=${encodeURIComponent('Role for Yousuf Agha')}`;
 const stackGroups = profile.stack.map((g) => g.group);
@@ -957,6 +957,19 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
 
     <div class="band" aria-hidden="true"></div>
 
+    <section id="github" aria-labelledby="gh-h">
+      <div class="col inner sec-head"><h2 id="gh-h">GitHub</h2><a class="aside ilink" href={profile.contact.github}>@yousufagha</a></div>
+      <div class="rule"></div>
+      <div class="col inner sec-body">
+        <a class="gh" href={profile.contact.github} aria-label="GitHub profile, yousufagha">
+          {graphSvg ? <div role="img" aria-label={`GitHub contribution graph, ${year}`} set:html={graphSvg} /> : <img src="/github-contribution.svg" alt={`GitHub contribution graph, ${year}`} width="747" height="103" style="width:100%;height:auto" />}
+          <span class="gh-link">github.com/yousufagha <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
+
+    <div class="band" aria-hidden="true"></div>
+
     <section id="training" aria-labelledby="tr-h">
       <div class="col inner sec-head"><h2 id="tr-h">Training</h2><span class="aside">Strava and Garmin, since {training.totals.since}</span></div>
       <div class="rule"></div>
@@ -990,7 +1003,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
         </div>
         <ul class="tr-rec">{training.records.map((r) => <li><span class="k">{r.k}</span><b>{r.v}</b><span class="w">{r.when} · {r.note}</span></li>)}</ul>
         <ul class="tr-next">{training.next.map((n) => <li><span>{n.k}</span>{n.v}</li>)}</ul>
-        <p class="tr-src">From Strava and my Garmin Forerunner 265, as of {training.asOf}. Race times are from Garmin; other runs use Strava moving time. One run on {training.excluded} is left out.</p>
+        <p class="tr-src">From Strava and my Garmin Forerunner 265, as of {training.asOf}. Race times are from Garmin; other runs use Strava moving time.</p>
       </div>
     </section>
 
@@ -1008,18 +1021,6 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
 
     <div class="band" aria-hidden="true"></div>
 
-    <section id="github" aria-labelledby="gh-h">
-      <div class="col inner sec-head"><h2 id="gh-h">GitHub</h2><a class="aside ilink" href={profile.contact.github}>@yousufagha</a></div>
-      <div class="rule"></div>
-      <div class="col inner sec-body">
-        <a class="gh" href={profile.contact.github} aria-label="GitHub profile, yousufagha">
-          {graphSvg ? <div role="img" aria-label={`GitHub contribution graph, ${year}`} set:html={graphSvg} /> : <img src="/github-contribution.svg" alt={`GitHub contribution graph, ${year}`} width="747" height="103" style="width:100%;height:auto" />}
-          <span class="gh-link">github.com/yousufagha <span aria-hidden="true">→</span></span>
-        </a>
-      </div>
-    </section>
-
-    <div class="band" aria-hidden="true"></div>
 
     {services.length > 0 && <>
     <section class="route-svc" aria-label="Freelance services">
