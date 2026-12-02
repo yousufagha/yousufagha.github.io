@@ -791,6 +791,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       <div class="col inner sec-head"><h2 id="svc-h">Work with me</h2><span class="aside">AI builds for UAE businesses</span></div>
       <div class="rule"></div>
       <div class="col inner sec-body">
+        {profile.servicesNote && <p style="margin-bottom:1rem">{profile.servicesNote}</p>}
         <ul class="svc">
           {services.map((s) => <li><h3>{s.name}</h3><p>{s.outcome}</p><a class="pill" href={`mailto:${profile.contact.email}?subject=${encodeURIComponent('Request: ' + s.name)}`}><span set:html={icon.mail} />Request</a></li>)}
         </ul>
