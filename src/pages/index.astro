@@ -148,6 +148,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       document.documentElement.classList.add('js');
       /* Page-load sketch: once per visit, never under reduced motion. */
       var seen = false; try { seen = sessionStorage.getItem('booted') === '1'; sessionStorage.setItem('booted', '1'); } catch (e) { seen = true; }
+      if (/[?&]intro\b/.test(location.search)) seen = false; /* ?intro replays it */
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!seen && !calm) document.documentElement.classList.add('boot-on');
     })();
