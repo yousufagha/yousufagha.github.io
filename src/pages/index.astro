@@ -529,7 +529,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
 <body data-gc={profile.goatcounter || undefined} data-gc-min={profile.showViewsFrom}>
   <div class="boot" aria-hidden="true"><canvas id="boot-c"></canvas></div>
   <script is:inline>
-  /* Intro, ~1.1 s, once per visit: raw data runs through scrape, clean, model; the lit model glides onto the photo and the page opens from it. */
+  /* Intro, ~1.8 s, once per visit: raw data runs through scrape, clean, model; the lit model glides onto the photo and the page opens from it. */
   (function () {
     var root = document.documentElement; if (!root.classList.contains('boot-on')) return;
     var wrap = document.querySelector('.boot'), cv = document.getElementById('boot-c'), cx = cv.getContext && cv.getContext('2d');
@@ -554,6 +554,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     var gauss = function () { return (rnd() + rnd() + rnd() - 1.5) / 1.5; };
     var P = [], n = W < 600 ? 36 : 56;
     for (var i = 0; i < n; i++) P.push({ d: 30 + (i / n) * 200 + rnd() * 25, sx: N[0].x - 80 - rnd() * Math.min(260, N[0].x - 10), sy: my + gauss() * Math.min(120, H * 0.18), lane: (rnd() - 0.5) * (nh - 12), c: RAW[(rnd() * RAW.length) | 0], r: 1.4 + rnd() * 1.2 });
+    var PACE = 1.6; /* 1 = the 1.1 s cut; 1.6 plays it in about 1.8 s so each stage reads */
     var S1 = 180, S2 = 120, S3 = 110, GLIDE = 610, OPEN = 790, END = 1120;
     function pos(p, t) {
       var k = t - p.d; if (k < 0) return null;
@@ -567,7 +568,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     var t0 = 0, rMax = 0;
     function frame(now) {
       if (!t0) { t0 = now; wrap.classList.add('painted'); aim(); rMax = Math.hypot(Math.max(T.x, W - T.x), Math.max(T.y, H - T.y)) + 24; }
-      var t = now - t0, g = io3(clamp((t - GLIDE) / (OPEN - GLIDE))), fade = 1 - g;
+      var t = (now - t0) / PACE, g = io3(clamp((t - GLIDE) / (OPEN - GLIDE))), fade = 1 - g;
       cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, W, H);
       cx.fillStyle = rgba(C.bg, 1); cx.fillRect(0, 0, W, H);
       cx.fillStyle = rgba(C.mute, 0.13 * clamp(t / 160));
@@ -974,8 +975,8 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       var root = document.documentElement;
       /* Entrance waits for the sketch (about 1.2 s, once per visit); content is never held longer. */
       var booting = root.classList.contains('boot-on');
-      setTimeout(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('ready'); }); }); }, booting ? 500 : 0);
-      if (booting) setTimeout(function () { root.classList.remove('boot-on'); }, 1600); /* safety net; the canvas removes it at ~1.2 s */
+      setTimeout(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('ready'); }); }); }, booting ? 800 : 0);
+      if (booting) setTimeout(function () { root.classList.remove('boot-on'); }, 2400); /* safety net; the canvas removes it at ~1.2 s */
 
       /* Rotating role: each role links to the matching part of the page. Pauses on hover and focus. */
       var roles = document.querySelectorAll('.roles a'), ri = 0, held = false;
