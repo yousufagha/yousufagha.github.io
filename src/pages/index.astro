@@ -508,20 +508,11 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     .svc .pill { justify-self: start; margin-top: 0.3rem; }
     @media (max-width: 40rem) { .svc { grid-template-columns: minmax(0, 1fr); } }
 
-    /* ---------- Page-load: the pipeline runs once, then the page opens out of the model node ---------- */
+    /* ---------- Page-load: raw data runs through the pipeline, the model opens into the page (canvas, ~1.2 s, once per visit) ---------- */
     .boot { display: none; }
-    html.boot-on .boot { --cx: 50%; --cy: 50%; display: grid; place-items: center; position: fixed; inset: 0; z-index: 50; pointer-events: none; background-color: var(--bg); background-image: repeating-linear-gradient(0deg, var(--hatch) 0 1px, transparent 1px 28px), repeating-linear-gradient(90deg, var(--hatch) 0 1px, transparent 1px 28px); clip-path: circle(150% at var(--cx) var(--cy)); animation: boot-open 360ms cubic-bezier(0.7, 0, 0.84, 0) 820ms forwards; }
-    .boot svg { width: min(26rem, 80vw); height: auto; color: var(--ink-2); overflow: visible; }
-    .boot .ln { stroke-dasharray: 56; stroke-dashoffset: 56; animation: draw 240ms var(--ease) forwards; animation-delay: calc(var(--i) * 110ms); }
-    .boot .nd, .boot text { opacity: 0; animation: nd 200ms var(--ease) forwards; animation-delay: calc(var(--i) * 110ms); }
-    .boot .pk { opacity: 0; animation: pk 300ms cubic-bezier(0.65, 0, 0.35, 1) forwards; animation-delay: calc(var(--i) * 110ms + 120ms); }
-    .boot .nd--out { animation: nd 200ms var(--ease) 440ms forwards, lit 220ms var(--ease) 640ms forwards; }
-    .boot text { font: 400 11px var(--mono); fill: var(--muted); }
-    @keyframes draw { to { stroke-dashoffset: 0; } }
-    @keyframes nd { to { opacity: 1; } }
-    @keyframes pk { 0% { opacity: 1; transform: translateX(0); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateX(56px); } }
-    @keyframes lit { to { fill: color-mix(in oklab, var(--live) 22%, transparent); stroke: var(--live); } }
-    @keyframes boot-open { to { clip-path: circle(0% at var(--cx) var(--cy)); visibility: hidden; } }
+    html.boot-on .boot { display: block; position: fixed; inset: 0; z-index: 50; pointer-events: none; background: var(--bg); }
+    html.boot-on .boot.painted { background: transparent; }
+    .boot canvas { display: block; width: 100%; height: 100%; }
 
     /* ---------- Entrance: blur-fade, staggered ---------- */
     @media (prefers-reduced-motion: no-preference) {
@@ -536,16 +527,93 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
   </style>
 </head>
 <body data-gc={profile.goatcounter || undefined} data-gc-min={profile.showViewsFrom}>
-  <div class="boot" aria-hidden="true">
-    <svg viewBox="0 0 320 90" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
-      <rect class="nd" style="--i:0" x="6" y="30" width="64" height="30" rx="6" /><text style="--i:0" x="18" y="49" stroke="none">scrape</text>
-      <path class="ln" style="--i:1" d="M70 45 H126" /><circle class="pk" style="--i:1" cx="70" cy="45" r="2.6" fill="currentColor" stroke="none" />
-      <rect class="nd" style="--i:2" x="126" y="30" width="64" height="30" rx="6" /><text style="--i:2" x="141" y="49" stroke="none">clean</text>
-      <path class="ln" style="--i:3" d="M190 45 H246" /><circle class="pk" style="--i:3" cx="190" cy="45" r="2.6" fill="currentColor" stroke="none" />
-      <rect class="nd nd--out" id="boot-model" style="--i:4" x="246" y="30" width="68" height="30" rx="6" /><text style="--i:4" x="262" y="49" stroke="none">model</text>
-    </svg>
-  </div>
-  <script is:inline>(function () { if (!document.documentElement.classList.contains('boot-on')) return; var m = document.getElementById('boot-model'), b = document.querySelector('.boot'); if (!m || !b) return; var r = m.getBoundingClientRect(); b.style.setProperty('--cx', (r.left + r.width / 2) + 'px'); b.style.setProperty('--cy', (r.top + r.height / 2) + 'px'); })();</script>
+  <div class="boot" aria-hidden="true"><canvas id="boot-c"></canvas></div>
+  <script is:inline>
+  /* Intro, ~1.1 s, once per visit: raw data runs through scrape, clean, model; the lit model glides onto the photo and the page opens from it. */
+  (function () {
+    var root = document.documentElement; if (!root.classList.contains('boot-on')) return;
+    var wrap = document.querySelector('.boot'), cv = document.getElementById('boot-c'), cx = cv.getContext && cv.getContext('2d');
+    if (!cx) { root.classList.remove('boot-on'); return; }
+    var css = getComputedStyle(root), v = function (n) { return css.getPropertyValue(n).trim(); };
+    var hex = function (h) { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); var n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+    var C = { bg: hex(v('--bg')), surf: hex(v('--surface')), line: hex(v('--line-2')), ink: hex(v('--ink')), ink2: hex(v('--ink-2')), mute: hex(v('--muted')), live: hex(v('--live')) };
+    var RAW = [v('--dxb'), v('--mel'), v('--c-runway'), v('--warm'), v('--c-beats'), v('--muted')].map(hex);
+    var rgba = function (c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')'; };
+    var mix = function (a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
+    var lerp = function (a, b, t) { return a + (b - a) * t; };
+    var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+    var io = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+    var io3 = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var out3 = function (t) { return 1 - Math.pow(1 - t, 3); };
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cx.scale(dpr, dpr);
+    var span = Math.min(620, W * 0.7), mx = W / 2, my = H / 2, nw = Math.min(96, span * 0.27), nh = 36;
+    var N = [{ x: mx - span / 2, t: 'scrape', a: 0 }, { x: mx, t: 'clean', a: 0 }, { x: mx + span / 2, t: 'model', a: 0 }];
+    var T = { x: N[2].x, y: my, w: nw, h: nh, r: 9 };
+    var seed = 11, rnd = function () { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
+    var gauss = function () { return (rnd() + rnd() + rnd() - 1.5) / 1.5; };
+    var P = [], n = W < 600 ? 36 : 56;
+    for (var i = 0; i < n; i++) P.push({ d: 30 + (i / n) * 200 + rnd() * 25, sx: N[0].x - 80 - rnd() * Math.min(260, N[0].x - 10), sy: my + gauss() * Math.min(120, H * 0.18), lane: (rnd() - 0.5) * (nh - 12), c: RAW[(rnd() * RAW.length) | 0], r: 1.4 + rnd() * 1.2 });
+    var S1 = 180, S2 = 120, S3 = 110, GLIDE = 610, OPEN = 790, END = 1120;
+    function pos(p, t) {
+      var k = t - p.d; if (k < 0) return null;
+      if (k < S1) { var e = io(k / S1), wob = Math.sin((k + p.d) / 40) * 3 * (1 - e); return { x: lerp(p.sx, N[0].x, e), y: lerp(p.sy, my + p.lane, e) + wob, c: p.c, r: p.r }; }
+      k -= S1; if (k < S2) { var e2 = io(k / S2); return { x: lerp(N[0].x, N[1].x, e2), y: my + p.lane * (1 - e2), c: mix(p.c, C.ink2, clamp(e2 * 1.4)), r: lerp(p.r, 1.6, e2) }; }
+      k -= S2; if (k < S3) { var e3 = io(k / S3); return { x: lerp(N[1].x, N[2].x, e3), y: my, c: mix(C.ink2, C.live, e3), r: 1.6 }; }
+      return { done: true };
+    }
+    function rrect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+    function aim() { var av = document.querySelector('.profile .avatar'); if (!av) return; var r = av.getBoundingClientRect(); if (r.width && r.top > 0 && r.bottom < H) T = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, r: 16 }; }
+    var t0 = 0, rMax = 0;
+    function frame(now) {
+      if (!t0) { t0 = now; wrap.classList.add('painted'); aim(); rMax = Math.hypot(Math.max(T.x, W - T.x), Math.max(T.y, H - T.y)) + 24; }
+      var t = now - t0, g = io3(clamp((t - GLIDE) / (OPEN - GLIDE))), fade = 1 - g;
+      cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, W, H);
+      cx.fillStyle = rgba(C.bg, 1); cx.fillRect(0, 0, W, H);
+      cx.fillStyle = rgba(C.mute, 0.13 * clamp(t / 160));
+      for (var gx = (mx % 28); gx < W; gx += 28) for (var gy = (my % 28); gy < H; gy += 28) cx.fillRect(gx - 0.5, gy - 0.5, 1, 1);
+      var draw = function (k) { return out3(clamp((t - k * 50) / 160)); };
+      cx.globalAlpha = fade;
+      for (var j = 0; j < 2; j++) { var e = draw(j + 0.5); if (e <= 0) continue; cx.strokeStyle = rgba(j ? mix(C.line, C.live, clamp((t - 420) / 160)) : C.line, 1); cx.lineWidth = 1; cx.beginPath(); cx.moveTo(N[j].x + nw / 2, my); cx.lineTo(N[j].x + nw / 2 + (N[j + 1].x - N[j].x - nw) * e, my); cx.stroke(); }
+      N.forEach(function (nd) { nd.a *= 0.86; });
+      var absorbed = 0;
+      for (var q = 0; q < P.length; q++) {
+        var a = pos(P[q], t); if (!a) continue; if (a.done) { absorbed++; continue; }
+        var b = pos(P[q], t - 18); if (!b || b.done) b = a;
+        N.forEach(function (nd) { if (Math.abs(a.x - nd.x) < nw / 2 && Math.abs(a.y - my) < nh / 2) nd.a = Math.min(1, nd.a + 0.12); });
+        cx.strokeStyle = rgba(a.c, 0.9); cx.lineWidth = a.r * 2; cx.lineCap = 'round';
+        cx.beginPath(); cx.moveTo(b.x, b.y); cx.lineTo(a.x + 0.01, a.y); cx.stroke();
+      }
+      var lit = clamp(absorbed / P.length);
+      cx.font = '500 12px Geist, ui-sans-serif, system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      for (var k = 0; k < 2; k++) {
+        var nd = N[k], e1 = draw(k); if (e1 <= 0) continue; var s = 0.92 + 0.08 * e1;
+        cx.globalAlpha = e1 * fade; rrect(nd.x - nw * s / 2, my - nh * s / 2, nw * s, nh * s, 9);
+        cx.fillStyle = rgba(C.surf, 1); cx.fill(); cx.strokeStyle = rgba(mix(C.line, C.ink2, nd.a), 1); cx.lineWidth = 1; cx.stroke();
+        cx.fillStyle = rgba(mix(C.mute, C.ink2, nd.a), 1); cx.fillText(nd.t, nd.x, my + 0.5);
+      }
+      /* the model node: lights up as data lands, then glides onto the photo and takes its shape */
+      var em = draw(2);
+      if (em > 0 && t < OPEN + 40) {
+        var M = N[2], x = lerp(M.x, T.x, g), y = lerp(my, T.y, g), w = lerp(nw, T.w, g), h = lerp(nh, T.h, g), rr = lerp(9, T.r, g), sc = 0.92 + 0.08 * em;
+        cx.globalAlpha = em; rrect(x - w * sc / 2, y - h * sc / 2, w * sc, h * sc, rr);
+        cx.fillStyle = rgba(mix(C.surf, C.live, lit * 0.28), 1); cx.fill();
+        cx.shadowColor = rgba(C.live, 0.55 * lit); cx.shadowBlur = 20 * lit;
+        cx.strokeStyle = rgba(mix(mix(C.line, C.ink2, M.a), C.live, lit), 1); cx.lineWidth = 1 + lit * 0.8; cx.stroke(); cx.shadowBlur = 0;
+        cx.globalAlpha = em * (1 - g); cx.fillStyle = rgba(mix(C.mute, C.ink, lit), 1); cx.fillText(M.t, x, y + 0.5);
+      }
+      cx.globalAlpha = 1;
+      if (t > OPEN) {
+        var o = out3(clamp((t - OPEN) / (END - OPEN))), r = o * rMax;
+        cx.globalCompositeOperation = 'destination-out'; cx.beginPath(); cx.arc(T.x, T.y, r, 0, 7); cx.fill();
+        cx.globalCompositeOperation = 'source-over'; cx.shadowColor = rgba(C.live, 0.7 * (1 - o)); cx.shadowBlur = 24;
+        cx.strokeStyle = rgba(C.live, 0.85 * (1 - o)); cx.lineWidth = 2; cx.beginPath(); cx.arc(T.x, T.y, r, 0, 7); cx.stroke(); cx.shadowBlur = 0;
+      }
+      if (t < END) requestAnimationFrame(frame); else root.classList.remove('boot-on');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { requestAnimationFrame(frame); }); else requestAnimationFrame(frame);
+  })();
+  </script>
   <header class="top">
     <div class="col inner">
       <a class="brand" href="#top" id="top">{profile.name.split(' ')[0]}</a>
@@ -906,8 +974,8 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       var root = document.documentElement;
       /* Entrance waits for the sketch (about 1.2 s, once per visit); content is never held longer. */
       var booting = root.classList.contains('boot-on');
-      setTimeout(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('ready'); }); }); }, booting ? 820 : 0);
-      if (booting) setTimeout(function () { root.classList.remove('boot-on'); }, 1200);
+      setTimeout(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('ready'); }); }); }, booting ? 500 : 0);
+      if (booting) setTimeout(function () { root.classList.remove('boot-on'); }, 1600); /* safety net; the canvas removes it at ~1.2 s */
 
       /* Rotating role: each role links to the matching part of the page. Pauses on hover and focus. */
       var roles = document.querySelectorAll('.roles a'), ri = 0, held = false;
