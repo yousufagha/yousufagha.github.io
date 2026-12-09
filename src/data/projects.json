@@ -92,6 +92,29 @@
         "data": "Runway images and editorial text",
         "method": "CLIP embeddings, transformers"
       }
+    },
+    {
+      "name": "Alfaaz lyrics matching",
+      "slug": "alfaaz-lyrics",
+      "status": "in-build",
+      "tagline": "Arabic song titles matched to lyrics listed in Latin letters, in an open-source Android app",
+      "description": "Contributed cross-script matching to Alfaaz, an open-source Kotlin app that shows synced lyrics from LRCLIB. When a player reports a title in Arabic script and LRCLIB lists it in Latin letters, both are reduced to consonant skeletons (Arabic, Urdu and Latin letters mapped to shared classes, vowels and weak letters dropped), and a match also needs the same artist and a length within 3 seconds. Tests were written first; the replayed lyrics eval went from 26 to 27 of 28 songs with no other outcome changed.",
+      "stack": [
+        "Kotlin",
+        "Android",
+        "JUnit",
+        "Evals"
+      ],
+      "signals": [
+        "OPEN SOURCE"
+      ],
+      "repo": "https://github.com/MZainKh/alfaaz/pull/54",
+      "demo": "/blog/2026-12-10-lyrics-across-scripts/",
+      "record": {
+        "figure": "96%",
+        "data": "Replayed lyrics eval",
+        "method": "Consonant-skeleton matching"
+      }
     }
   ]
 }

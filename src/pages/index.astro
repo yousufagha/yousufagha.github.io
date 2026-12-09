@@ -205,6 +205,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       --c-dubai: #FFB366;
       --c-beats: #FF5A6E;
       --c-runway: #E879F9;
+      --c-alfaaz: #60A5FA;
       --c-run: #2DA875;
       --g0: #1A1A1F; --g1: #173A2D; --g2: #1E6B4E; --g3: #2DA875; --g4: #5EE0A7;
       --serif: "Newsreader", Georgia, serif;
@@ -228,6 +229,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       --c-dubai: #C2620C;
       --c-beats: #E11D48;
       --c-runway: #C026D3;
+      --c-alfaaz: #2563EB;
       --c-run: #059669;
       --g0: #ECECEF; --g1: #BBF7D0; --g2: #4ADE80; --g3: #16A34A; --g4: #14532D;
       color-scheme: light;
@@ -909,6 +911,30 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
                 <p>{p.tagline}. Pipelines are built and tested on a small synthetic demo set; real runway data is next.</p>
                 <details class="eng"><summary>Show engineering details</summary><p>{p.description}</p></details>
                 <div class="card-foot"><div class="chips">{p.stack.slice(0, 3).map((t) => <span class="chip">{t}</span>)}</div><a class="icon-btn" href={p.repo} aria-label={`${p.name} on GitHub`} set:html={icon.github}></a></div>
+              </div>
+            </article>
+          ); })()}
+
+          {bySlug['alfaaz-lyrics'] && (() => { const p = bySlug['alfaaz-lyrics']; return (
+            <article class="card card--wide" data-tags="data" style="--c:var(--c-alfaaz)">
+              <div class="preview">
+                <div class="badges"><span class="badge badge--wip">In review</span><span class="badge badge--data">Open source</span></div>
+                <div class="stats">
+                  <div><b>96%</b><span>right synced lyrics, up from 92%</span></div>
+                  <div><b>0</b><span>other eval results changed</span></div>
+                  <div><b>6</b><span>tests, written first</span></div>
+                </div>
+                <ol class="flow" aria-label="An Arabic title and its Latin listing reduce to the same consonants">
+                  <li><span class="s">player</span><strong lang="ar" dir="rtl" style="justify-self:start">تملي معاك</strong><span>Arabic script</span></li>
+                  <li><span class="s">LRCLIB</span><strong>Tamally maak</strong><span>Latin letters</span></li>
+                  <li class="out"><span class="s">match</span><strong>tmlmk = tmlmk</strong><span>Same consonants, artist and length</span></li>
+                </ol>
+              </div>
+              <div class="card-body">
+                <div class="card-title"><span class="tile-icon" set:html={'<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>'} /><h3>{p.name}</h3></div>
+                <p>{p.tagline}. I found the miss in the app's own eval, wrote the tests first, and kept wrong matches out with an artist and length check.</p>
+                <details class="eng"><summary>Show engineering details</summary><p>{p.description}</p></details>
+                <div class="card-foot"><div class="chips">{p.stack.map((t) => <span class="chip">{t}</span>)}</div><span style="display:flex;gap:0.4rem"><a class="icon-btn" href={p.demo} aria-label="Read the write-up" set:html={'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg>'}></a><a class="icon-btn" href={p.repo} aria-label="The pull request on GitHub" set:html={icon.github}></a></span></div>
               </div>
             </article>
           ); })()}
