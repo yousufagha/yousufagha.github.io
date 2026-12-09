@@ -3,7 +3,7 @@ title: Finding Arabic lyrics that were filed under English letters
 description: How a consonant-only comparison fixed a lyrics miss in Alfaaz, and how an eval kept it from causing wrong matches.
 date: 2026-12-10
 tags: [evals, matching, arabic, open-source]
-draft: true
+draft: false
 ---
 
 Alfaaz is an open-source Android app that shows time-synced lyrics for whatever is playing, on the phone and on Android Auto. It gets lyrics from LRCLIB, a public lyrics database. I contribute to it alongside its maintainer, Zain.
