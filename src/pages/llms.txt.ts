@@ -31,7 +31,7 @@ export function GET() {
   lines.push('', '## Publications');
   for (const pub of profile.publications) lines.push(`- ${pub.title}. ${pub.venue}, ${pub.year}.${pub.url ? ` ${pub.url}` : ''}`);
   lines.push('', '## Contact');
-  lines.push(`- Email: ${profile.contact.email}`, `- GitHub: ${profile.contact.github}`, `- LinkedIn: ${profile.contact.linkedin}`, `- Google Scholar: ${profile.scholar}`);
+  lines.push(`- Email: ${profile.contact.email}`, `- GitHub: ${profile.contact.github}`, `- LinkedIn: ${profile.contact.linkedin}`, `- Google Scholar: ${profile.scholar}`, `- Kaggle: ${profile.contact.kaggle}`, `- Hugging Face: ${profile.contact.huggingface}`, `- Google Developer Profile: ${profile.contact.google}`, `- Microsoft Learn: ${profile.contact.microsoft}`);
   lines.push('', `${profile.availability} ${profile.workRights}`, '');
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }

@@ -65,6 +65,10 @@ const palette = [
   { label: 'Switch light or dark', group: 'Action', action: 'theme' },
   { label: 'LinkedIn', group: 'Elsewhere', href: profile.contact.linkedin },
   { label: 'Google Scholar', group: 'Elsewhere', href: profile.scholar },
+  { label: 'Kaggle', group: 'Elsewhere', href: profile.contact.kaggle },
+  { label: 'Hugging Face', group: 'Elsewhere', href: profile.contact.huggingface },
+  { label: 'Google Developer Profile', group: 'Elsewhere', href: profile.contact.google },
+  { label: 'Microsoft Learn', group: 'Elsewhere', href: profile.contact.microsoft },
   { label: 'llms.txt', group: 'Elsewhere', href: '/llms.txt' },
 ];
 const icon = {
@@ -94,7 +98,7 @@ const jsonLd = {
       alumniOf: [{ '@type': 'CollegeOrUniversity', name: 'Torrens University Australia' }, { '@type': 'CollegeOrUniversity', name: 'Skyline University College' }],
       knowsAbout: ['Large language models', 'Generative AI', 'Data science', 'Machine learning', 'Natural language processing', ...profile.stack.flatMap((g) => g.items)],
       knowsLanguage: ['en', 'ur'],
-      sameAs: [profile.contact.linkedin, profile.contact.github, profile.contact.x, profile.scholar],
+      sameAs: [profile.contact.linkedin, profile.contact.github, profile.contact.x, profile.scholar, profile.contact.kaggle, profile.contact.huggingface, profile.contact.google, profile.contact.microsoft],
       makesOffer: (profile.services ?? []).map((sv) => ({ '@type': 'Offer', areaServed: { '@type': 'Country', name: 'United Arab Emirates' }, itemOffered: { '@type': 'Service', name: sv.name, description: sv.outcome } })),
     },
     ...profile.publications.map((pub) => ({
