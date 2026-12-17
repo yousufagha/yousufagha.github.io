@@ -1,8 +1,8 @@
 {
   "source": "Strava and Garmin",
   "from": "2023-03-17",
-  "to": "2026-12-01",
-  "asOf": "2 Dec 2026",
+  "to": "2026-12-17",
+  "asOf": "17 Dec 2026",
   "series": "Emirates Villages Run Series 2026, 5K",
   "races": [
     {
@@ -28,22 +28,28 @@
       "date": "2026-11-28",
       "time": "36:18",
       "sec": 2178
+    },
+    {
+      "name": "Race 7 (final), Al Ain",
+      "date": "2026-12-05",
+      "time": "41:42",
+      "sec": 2502
     }
   ],
   "totals": {
-    "runs": 264,
-    "km": 898,
-    "strength": 64,
+    "runs": 268,
+    "km": 915,
+    "strength": 70,
     "since": "March 2023",
     "bestYear": {
       "year": 2026,
-      "km": 342
+      "km": 359
     }
   },
   "next": [
     {
-      "k": "Next race",
-      "v": "Race 7, 5 December"
+      "k": "Last race",
+      "v": "ADNOC Abu Dhabi 5 km Fun Run, 12 Dec"
     },
     {
       "k": "Next distance",
@@ -334,6 +340,22 @@
       "sec": 2178,
       "time": "36:18",
       "name": "Race 6, Ras Al Khaimah"
+    },
+    {
+      "kind": "race",
+      "date": "2026-12-05",
+      "km": 5.22,
+      "sec": 2502,
+      "time": "41:42",
+      "name": "Race 7 (final), Al Ain"
+    },
+    {
+      "kind": "race",
+      "date": "2026-12-12",
+      "km": 5.0,
+      "sec": 2466,
+      "time": "41:06",
+      "name": "ADNOC Abu Dhabi, 5 km Fun Run"
     }
   ],
   "slowest": {
