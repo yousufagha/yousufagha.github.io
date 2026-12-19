@@ -94,11 +94,11 @@
       }
     },
     {
-      "name": "Alfaaz lyrics matching",
+      "name": "Alfaaz, open-source lyrics app",
       "slug": "alfaaz-lyrics",
       "status": "shipped",
-      "tagline": "Arabic song titles matched to lyrics listed in Latin letters, in an open-source Android app",
-      "description": "Contributed cross-script matching to Alfaaz, an open-source Kotlin app that shows synced lyrics from LRCLIB. When a player reports a title in Arabic script and LRCLIB lists it in Latin letters, both are reduced to consonant skeletons (Arabic, Urdu and Latin letters mapped to shared classes, vowels and weak letters dropped), and a match also needs the same artist and a length within 3 seconds. Tests were written first; the replayed lyrics eval went from 26 to 27 of 28 songs with no other outcome changed.",
+      "tagline": "Contributor and reviewer: Arabic song titles matched to lyrics listed in Latin letters, and 12 merged pull requests",
+      "description": "Contributor and reviewer on Alfaaz, an open-source Kotlin app that shows synced lyrics from LRCLIB. Added cross-script matching: when a player reports a title in Arabic script and LRCLIB lists it in Latin letters, both are reduced to their consonants, and a match also needs the same artist and a length within 3 seconds. A second change finds songs inside label-style video titles. On the replayed lyrics test set, the first took the original 28 songs from 26 right to 27; the set has since grown to 32, with 30 right. Also reviewed 14 of the maintainer's pull requests and caught three bugs before they merged, including a missing Android Auto signing certificate. Merged in December 2026 and due in the next release, v0.9.1.",
       "stack": [
         "Kotlin",
         "Android",
@@ -108,10 +108,10 @@
       "signals": [
         "OPEN SOURCE"
       ],
-      "repo": "https://github.com/MZainKh/alfaaz/pull/54",
+      "repo": "https://github.com/MZainKh/alfaaz/pulls?q=is%3Apr+author%3Ayousufagha+is%3Amerged",
       "demo": "/blog/2026-12-10-lyrics-across-scripts/",
       "record": {
-        "figure": "96%",
+        "figure": "30/32",
         "data": "Replayed lyrics eval",
         "method": "Consonant-skeleton matching"
       }
