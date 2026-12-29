@@ -28,7 +28,7 @@
       "points": [
         "Built Python pipelines to scrape prospect and company data from Apollo.io, then clean, deduplicate and structure it into a reliable dataset for the outreach workflow",
         "Automated outreach email generation and sending with Python and the GPT API, producing tailored copy for each prospect in place of manual drafting",
-        "Built Google Sheets dashboards to track client acquisition and conversion at each stage of the outreach funnel",
+        "Built Power BI dashboards to track client acquisition and conversion at each stage of the outreach funnel",
         "Joined client meetings, kept track of client requirements and contributed to sales"
       ],
       "start": "Mar 2025",
@@ -123,7 +123,7 @@
       "url": null
     }
   ],
-  "headline": "I build production LLM systems, end to end.",
+  "headline": "I build LLM systems, end to end.",
   "lede": "AI engineer and data scientist in the UAE. I take AI from a business goal to a working system: fine-tuned models, prompt and evaluation pipelines, and the data pipelines that feed them.",
   "workRights": "UAE Golden Visa till 2032, so no sponsorship is needed. I also hold Australian work rights till March 2029.",
   "availability": "Based in the UAE. Open to AI engineer, data and analytics, and technical pre-sales or solutions roles, in the UAE and remote.",
@@ -262,8 +262,7 @@
       "items": [
         "Power BI",
         "Tableau",
-        "Streamlit",
-        "Google Sheets dashboards"
+        "Streamlit"
       ]
     }
   ],
