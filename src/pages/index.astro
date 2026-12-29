@@ -210,6 +210,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       --c-beats: #FF5A6E;
       --c-runway: #E879F9;
       --c-alfaaz: #60A5FA;
+      --c-invoice: #FACC15;
       --c-run: #2DA875;
       --g0: #1A1A1F; --g1: #173A2D; --g2: #1E6B4E; --g3: #2DA875; --g4: #5EE0A7;
       --serif: "Newsreader", Georgia, serif;
@@ -234,6 +235,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       --c-beats: #E11D48;
       --c-runway: #C026D3;
       --c-alfaaz: #2563EB;
+      --c-invoice: #A16207;
       --c-run: #059669;
       --g0: #ECECEF; --g1: #BBF7D0; --g2: #4ADE80; --g3: #16A34A; --g4: #14532D;
       color-scheme: light;
@@ -465,7 +467,6 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     /* ---------- GitHub ---------- */
     .gh { display: block; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 1.5rem 1.4rem 1.2rem; transition: border-color 200ms var(--ease); }
     .gh:hover { border-color: var(--line-2); }
-    .gh-oss { margin-top: 1.1rem; max-width: 65ch; }
     .graph-svg { display: block; width: 100%; height: auto; }
     .gh-link { display: inline-flex; gap: 0.4rem; margin-top: 1.1rem; font: 400 0.875rem/1 var(--mono); color: var(--live); }
     .gh-link span { transition: transform 200ms var(--ease); }
@@ -944,6 +945,30 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
             </article>
           ); })()}
 
+          {bySlug['invoice2data'] && (() => { const p = bySlug['invoice2data']; return (
+            <article class="card card--wide" data-tags="data" style="--c:var(--c-invoice)" id="proj-invoice2data">
+              <div class="preview">
+                <div class="badges"><span class="badge badge--live">Merged</span><span class="badge badge--data">Open source</span></div>
+                <div class="stats">
+                  <div><b>19</b><span>repeated keys found</span></div>
+                  <div><b>10</b><span>template files affected</span></div>
+                  <div><b>v1.3.0</b><span>released in</span></div>
+                </div>
+                <ol class="flow" style="margin-top:0.5rem" aria-label="How a repeated key in a template is now reported">
+                  <li><span class="s">template</span><strong>vat, listed twice</strong><span>nl.bp.yml</span></li>
+                  <li><span class="s">before</span><strong>First rule lost</strong><span>No message</span></li>
+                  <li class="out" style="--c-runway:var(--c-invoice)"><span class="s">now</span><strong>Warning</strong><span>With the file name and line</span></li>
+                </ol>
+              </div>
+              <div class="card-body">
+                <div class="card-title"><span class="tile-icon" set:html={'<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>'} /><h3>{p.name}</h3></div>
+                <p>{p.tagline}. Loading works as before, so no existing template breaks.</p>
+                <details class="eng"><summary>Show engineering details</summary><p>{p.description}</p></details>
+                <div class="card-foot"><div class="chips">{p.stack.map((t) => <span class="chip">{t}</span>)}</div><a class="icon-btn" href={p.repo} aria-label="My merged pull request on GitHub" set:html={icon.github}></a></div>
+              </div>
+            </article>
+          ); })()}
+
         </div>
       </div>
     </section>
@@ -1017,7 +1042,6 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
           {graphSvg ? <div role="img" aria-label={`GitHub contribution graph, ${year}`} set:html={graphSvg} /> : <img src="/github-contribution.svg" alt={`GitHub contribution graph, ${year}`} width="747" height="103" style="width:100%;height:auto" />}
           <span class="gh-link">github.com/yousufagha <span aria-hidden="true">→</span></span>
         </a>
-        <p class="gh-oss">Open source: a <a class="ilink" href="https://github.com/invoice-x/invoice2data/pull/815">merged fix in invoice2data</a>, a Python tool that reads invoices, released in v1.3.0. It now warns when a template repeats a key and silently drops a rule. That turned up 19 repeats in the tool's own templates.</p>
       </div>
     </section>
 

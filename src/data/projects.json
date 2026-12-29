@@ -115,6 +115,27 @@
         "data": "Replayed lyrics eval",
         "method": "Consonant-skeleton matching"
       }
+    },
+    {
+      "name": "invoice2data, open-source invoice reader",
+      "slug": "invoice2data",
+      "status": "shipped",
+      "tagline": "Merged fix: the tool now warns when a template repeats a key, which used to drop a rule without telling anyone",
+      "description": "invoice2data is an open-source Python tool that pulls data out of PDF invoices using YAML templates. YAML keeps only the last value of a repeated key, so a template that listed a field twice lost the first rule with no sign. I added a loader that logs one warning per repeat, with the file name and line, and left the loading result unchanged so no existing template breaks. Run on the tool's own templates, it reported 19 repeats in 10 files, and the maintainer then removed them. Two new tests cover it. Merged on 10 December 2026 and released in v1.3.0.",
+      "stack": [
+        "Python",
+        "YAML",
+        "pytest"
+      ],
+      "signals": [
+        "OPEN SOURCE"
+      ],
+      "repo": "https://github.com/invoice-x/invoice2data/pull/815",
+      "record": {
+        "figure": "19",
+        "data": "The tool's own invoice templates",
+        "method": "Duplicate-key check in the YAML loader"
+      }
     }
   ]
 }
