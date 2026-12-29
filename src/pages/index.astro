@@ -465,6 +465,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     /* ---------- GitHub ---------- */
     .gh { display: block; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 1.5rem 1.4rem 1.2rem; transition: border-color 200ms var(--ease); }
     .gh:hover { border-color: var(--line-2); }
+    .gh-oss { margin-top: 1.1rem; max-width: 65ch; }
     .graph-svg { display: block; width: 100%; height: auto; }
     .gh-link { display: inline-flex; gap: 0.4rem; margin-top: 1.1rem; font: 400 0.875rem/1 var(--mono); color: var(--live); }
     .gh-link span { transition: transform 200ms var(--ease); }
@@ -925,7 +926,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
                 <div class="badges"><span class="badge badge--live">Merged</span><span class="badge badge--data">Open source</span></div>
                 <div class="stats">
                   <div><b>30/32</b><span>songs get the right synced lyrics</span></div>
-                  <div><b>12</b><span>pull requests merged</span></div>
+                  <div><b>17</b><span>pull requests merged</span></div>
                   <div><b>14</b><span>pull requests reviewed</span></div>
                 </div>
                 <ol class="flow" aria-label="An Arabic title and its Latin listing reduce to the same consonants">
@@ -1016,6 +1017,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
           {graphSvg ? <div role="img" aria-label={`GitHub contribution graph, ${year}`} set:html={graphSvg} /> : <img src="/github-contribution.svg" alt={`GitHub contribution graph, ${year}`} width="747" height="103" style="width:100%;height:auto" />}
           <span class="gh-link">github.com/yousufagha <span aria-hidden="true">→</span></span>
         </a>
+        <p class="gh-oss">Open source: a <a class="ilink" href="https://github.com/invoice-x/invoice2data/pull/815">merged fix in invoice2data</a>, a Python tool that reads invoices, released in v1.3.0. It now warns when a template repeats a key and silently drops a rule. That turned up 19 repeats in the tool's own templates.</p>
       </div>
     </section>
 

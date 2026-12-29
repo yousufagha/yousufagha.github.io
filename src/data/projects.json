@@ -97,7 +97,7 @@
       "name": "Alfaaz, open-source lyrics app",
       "slug": "alfaaz-lyrics",
       "status": "shipped",
-      "tagline": "Contributor and reviewer: Arabic song titles matched to lyrics listed in Latin letters, and 12 merged pull requests",
+      "tagline": "Contributor and reviewer: Arabic song titles matched to lyrics listed in Latin letters, and 17 merged pull requests",
       "description": "Contributor and reviewer on Alfaaz, an open-source Kotlin app that shows synced lyrics from LRCLIB. Added cross-script matching: when a player reports a title in Arabic script and LRCLIB lists it in Latin letters, both are reduced to their consonants, and a match also needs the same artist and a length within 3 seconds. A second change finds songs inside label-style video titles. On the replayed lyrics test set, the first took the original 28 songs from 26 right to 27; the set has since grown to 32, with 30 right. Also reviewed 14 of the maintainer's pull requests and caught three bugs before they merged, including a missing Android Auto signing certificate. Merged in December 2026 and due in the next release, v0.9.1.",
       "stack": [
         "Kotlin",
