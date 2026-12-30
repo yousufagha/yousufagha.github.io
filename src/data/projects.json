@@ -2,6 +2,29 @@
   "note": "Single source of truth for the projects section. Update this file alongside the weekly scoreboard; the site rebuilds on push. Statuses: shipped | in-build | planned. Signals must be true before they are listed.",
   "projects": [
     {
+      "name": "Paperwork Desk",
+      "slug": "paperwork-desk",
+      "status": "shipped",
+      "tagline": "A messy pile in, answers you can check: orders, deliveries, invoices and payments, matched to show what is still owed",
+      "description": "Reads PDFs, spreadsheets, emails and e-invoices, links every document to its purchase order line by line, and reports goods, paperwork and money owed. AI reads and never decides: every match, sum and verdict is ordinary code. No evidence, no value, so anything unproven stays blank or is held for a person. The first run on Indian invoices accepted 34 wrong values because it took the rate in CGST 9% as an amount; I fixed the reader, and it then accepted 504 with none wrong. Those test files were written by me. On 13 real public invoices it read 59% of the header details and 12.8% of the line values, and accepted nothing wrong. 193 tests.",
+      "stack": [
+        "Python",
+        "Document AI",
+        "SQLite",
+        "Evals"
+      ],
+      "signals": [
+        "LIVE DEMO"
+      ],
+      "repo": "https://github.com/yousufagha/pile-showcase",
+      "demo": "https://yousufagha.github.io/pile-showcase/",
+      "record": {
+        "figure": "6/18",
+        "data": "Invented supplier paperwork, 72 files",
+        "method": "Evidence-only reading, matching in code"
+      }
+    },
+    {
       "name": "Dubai Real Estate and Golden Visa Analysis",
       "slug": "dubai-real-estate",
       "status": "shipped",

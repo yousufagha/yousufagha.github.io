@@ -211,6 +211,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       --c-runway: #E879F9;
       --c-alfaaz: #60A5FA;
       --c-invoice: #FACC15;
+      --c-paper: #3FB28F;
       --c-run: #2DA875;
       --g0: #1A1A1F; --g1: #173A2D; --g2: #1E6B4E; --g3: #2DA875; --g4: #5EE0A7;
       --serif: "Newsreader", Georgia, serif;
@@ -236,6 +237,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       --c-runway: #C026D3;
       --c-alfaaz: #2563EB;
       --c-invoice: #A16207;
+      --c-paper: #0D5A45;
       --c-run: #059669;
       --g0: #ECECEF; --g1: #BBF7D0; --g2: #4ADE80; --g3: #16A34A; --g4: #14532D;
       color-scheme: light;
@@ -357,6 +359,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     .tile-icon svg { width: 1rem; height: 1rem; }
     .card[hidden] { display: none; }
     .card--wide { grid-column: 1 / -1; }
+    .card-film { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; background: #0f1f1a; }
     .preview { position: relative; border: 1px solid var(--line); border-radius: 10px; min-height: 11.5rem; padding: 2.4rem 0.9rem 0.9rem; background: var(--bg) repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 9px); overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
     .badges { position: absolute; top: 0.6rem; left: 0.6rem; right: 0.6rem; display: flex; justify-content: space-between; gap: 0.5rem; }
     .badge { display: inline-flex; align-items: center; gap: 0.35rem; height: 1.35rem; padding: 0 0.45rem; border-radius: 5px; font: 500 0.75rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid; }
@@ -838,6 +841,18 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       <div class="rule"></div>
       <div class="col inner sec-body">
         <div class="cards">
+          {bySlug['paperwork-desk'] && (() => { const p = bySlug['paperwork-desk']; return (
+            <article class="card card--wide" data-tags="data llm" style="--c:var(--c-paper)" id="proj-paperwork-desk">
+              <video class="card-film" controls playsinline preload="none" width="1280" height="720" poster="https://yousufagha.github.io/pile-showcase/assets/film.jpg" aria-label="Paperwork Desk in 54 seconds, captioned"><source src="https://yousufagha.github.io/pile-showcase/paperwork-desk.mp4" type="video/mp4" /></video>
+              <div class="card-body">
+                <div class="card-title"><span class="tile-icon" set:html={'<svg viewBox="22 21 57 59"><path fill-rule="evenodd" fill="currentColor" d="M36 27a8 8 0 0 0-8 8v31a8 8 0 0 0 8 8h29a8 8 0 0 0 8-8V52A25 25 0 0 0 48 27Zm1 9h11a16 16 0 0 1 16 16v13H37Z"/></svg>'} /><h3>{p.name}</h3></div>
+                <p>{p.tagline}. AI reads. It never decides. In the demo, 6 of 18 bills went to a person and the rest cleared without one.</p>
+                <details class="eng"><summary>Show engineering details</summary><p>{p.description}</p></details>
+                <div class="card-foot"><div class="chips">{p.stack.map((t) => <span class="chip">{t}</span>)}</div><span style="display:flex;gap:0.4rem"><a class="icon-btn" href={p.demo} aria-label="Open the live Paperwork Desk demo" set:html={'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>'}></a><a class="icon-btn" href={p.repo} aria-label="Paperwork Desk on GitHub" set:html={icon.github}></a></span></div>
+              </div>
+            </article>
+          ); })()}
+
           {bySlug['dubai-real-estate'] && (() => { const p = bySlug['dubai-real-estate']; return (
             <article class="card card--wide" data-tags="data" style="--c:var(--c-dubai)">
               <div class="preview">

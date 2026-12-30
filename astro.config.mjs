@@ -13,5 +13,5 @@ const livePosts = (() => {
 export default defineConfig({
   site: 'https://yousufagha.github.io',
   build: { inlineStylesheets: 'always' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/404') && (livePosts >= 3 || !page.includes('/blog')) })],
+  integrations: [sitemap({ customPages: ['https://yousufagha.github.io/pile-showcase/', 'https://yousufagha.github.io/pile-showcase/in/'], filter: (page) => !page.includes('/404') && (livePosts >= 3 || !page.includes('/blog')) })],
 });
