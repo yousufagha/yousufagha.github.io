@@ -28,19 +28,11 @@ npm run build    # output in dist/
 2. Repo Settings → Pages → Source: GitHub Actions.
 3. The included workflow (`.github/workflows/deploy.yml`) handles build and deploy on every push.
 
-## Contribution graph (self-hosted)
+## GitHub section
 
-The GitHub activity graph is generated into `public/github-contribution.svg` by
-`scripts/gen_contrib_svg.py`, which reads your live contribution data from
-GitHub and renders a static SVG. No third-party runtime service.
-
-The deploy workflow regenerates it on every build, including a daily scheduled
-rebuild. Repos listed in `HIDDEN_REPOS` in `scripts/gen_github_stats.py` are never
-shown. To refresh manually, run the workflow from the Actions tab, or locally:
-
-```
-python scripts/gen_contrib_svg.py yousufagha public/github-contribution.svg
-```
+`scripts/gen_github.py` writes `src/data/github.json`: the contribution calendar from the public profile page, pinned
+repos, merged pull requests and reviews (public items only). The deploy workflow refreshes it on every build and once a
+day. To refresh it by hand: `GITHUB_TOKEN=$(gh auth token) python scripts/gen_github.py yousufagha src/data/github.json`
 
 ## Added Dec 2026
 

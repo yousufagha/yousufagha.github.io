@@ -5,8 +5,8 @@
       "name": "Paperwork Desk",
       "slug": "paperwork-desk",
       "status": "shipped",
-      "tagline": "A messy pile in, answers you can check: orders, deliveries, invoices and payments, matched to show what is still owed",
-      "description": "Reads PDFs, spreadsheets, emails and e-invoices, links every document to its purchase order line by line, and reports goods, paperwork and money owed. AI reads and never decides: every match, sum and verdict is ordinary code. No evidence, no value, so anything unproven stays blank or is held for a person. The first run on Indian invoices accepted 34 wrong values because it took the rate in CGST 9% as an amount; I fixed the reader, and it then accepted 504 with none wrong. Those test files were written by me. On 13 real public invoices it read 59% of the header details and 12.8% of the line values, and accepted nothing wrong. 193 tests.",
+      "tagline": "Checks every supplier bill against the order and the delivery note",
+      "description": "When a company buys something it leaves an order, a delivery note, a bill and a payment, in PDFs, spreadsheets, emails and photos. This links them line by line and shows what is still owed and what doesn't agree. In the demo, 800 bolts were ordered at 9.60 and billed at 10.18, so the bill was held: AED 464 too much. AI reads and never decides: every match, sum and verdict is ordinary code. No evidence, no value, so anything unproven stays blank or is held for a person. The first run on Indian invoices accepted 34 wrong values because it took the rate in CGST 9% as an amount; I fixed the reader, and it then accepted 504 with none wrong. Those test files were written by me. On 13 real public invoices it read 59% of the header details and 12.8% of the line values, and accepted nothing wrong. 193 tests.",
       "stack": [
         "Python",
         "Document AI",

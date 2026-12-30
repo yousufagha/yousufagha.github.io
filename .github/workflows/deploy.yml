@@ -25,22 +25,14 @@ jobs:
         with:
           python-version: '3.12'
 
-      # Both artefacts are generated into the working tree and consumed by the
-      # build. Nothing is committed back, so there are no bot commits in history
+      # The data is generated into the working tree and consumed by the build. Nothing is committed back, so there are no bot commits in history
       # and no recursive-trigger problem.
-      - name: Render contribution SVG
-        continue-on-error: true
-        run: python scripts/gen_contrib_svg.py yousufagha public/github-contribution.svg
-
-      - name: Fetch contribution stats
+      - name: Refresh the GitHub section
+        # On any failure the last committed copy of github.json is used.
         continue-on-error: true
         env:
-          # STATS_TOKEN is a classic PAT with read:user. Without it the script
-          # falls back to GITHUB_TOKEN, which only returns commit contributions —
-          # the site then hides the mix chart rather than showing a false split.
-          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/gen_github_stats.py yousufagha src/data/github-stats.json
+        run: python scripts/gen_github.py yousufagha src/data/github.json
 
       - uses: actions/setup-node@v4
         with:

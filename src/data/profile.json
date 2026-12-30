@@ -127,9 +127,6 @@
   "lede": "AI engineer and data scientist in the UAE. I take AI from a business goal to a working system: fine-tuned models, prompt and evaluation pipelines, and the data pipelines that feed them.",
   "workRights": "UAE Golden Visa till 2032, so no sponsorship is needed. I also hold Australian work rights till March 2029.",
   "availability": "Based in the UAE. Open to AI engineer, data and analytics, and technical pre-sales or solutions roles, in the UAE and remote.",
-  "hiddenRepos": [
-    "yousufagha/erp-reconciliation"
-  ],
   "intro": "I'm based in the UAE and I build with large language models and data: fine-tuned GPT models, prompt and evaluation pipelines, and Python data pipelines that feed real decisions. I also publish research on generative AI, most recently a 2026 book chapter on its use in policing.",
   "glance": [
     {

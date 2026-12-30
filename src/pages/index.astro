@@ -14,9 +14,8 @@ import '@fontsource/geist-mono/500.css';
 import profile from '../data/profile.json';
 import projectData from '../data/projects.json';
 import insights from '../data/insights.json';
-import ghStats from '../data/github-stats.json';
+import gh from '../data/github.json';
 import training from '../data/training.json';
-import { readFileSync } from 'node:fs';
 import { getCollection } from 'astro:content';
 
 const { projects } = projectData;
@@ -25,20 +24,16 @@ const jm = insights.jobMarket;
 const all = jm.views[0];
 const beats = insights.beats;
 
-let graphSvg = '';
-try {
-  graphSvg = readFileSync(new URL('../../public/github-contribution.svg', import.meta.url), 'utf8')
-    .replace(/#262B32/gi, 'var(--g0)').replace(/#1F3B5A/gi, 'var(--g1)').replace(/#2D5D8E/gi, 'var(--g2)')
-    .replace(/#4C88C4/gi, 'var(--g3)').replace(/#8CBDEE/gi, 'var(--g4)').replace(/#A0A7B0/gi, 'var(--muted)')
-    .replace('<svg ', '<svg class="graph-svg" ');
-} catch { graphSvg = ''; }
 
-const hasStats = ghStats.total > 0;
 const num = (n: number) => n.toLocaleString('en-AU');
-const hidden = new Set((profile.hiddenRepos ?? []).map((r: string) => r.toLowerCase()));
-const topRepos = ghStats.topRepos.filter((r) => !hidden.has(r.name.toLowerCase())).slice(0, 3);
-const otherRepos = Math.max(0, ghStats.repoCount - topRepos.length);
 const year = new Date().getFullYear();
+/* GitHub section: the same 12 months, counts and shades as the public profile. */
+const ghWeeks = gh.days.reduce((w: any[][], d: any) => { if (new Date(d.d + 'T00:00Z').getUTCDay() === 0 || !w.length) w.push([]); w[w.length - 1].push(d); return w; }, []);
+const ghMonths = ghWeeks.map((w, i) => { const m = w[0].d.slice(0, 7); return i === 0 || ghWeeks[i - 1][0].d.slice(0, 7) !== m ? { i, name: new Date(w[0].d + 'T00:00Z').toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }).slice(0, 3) } : null; }).filter((m, k, a) => m && !(a[k + 1] || a[k + 2])) as { i: number; name: string }[];
+const ghDate = (d: string) => new Date(d + 'T00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const ghActive = gh.days.filter((d) => d.n > 0).length;
+const ghAbout = (r: any) => (r.about && r.about.toLowerCase() !== r.name.split('/')[1].toLowerCase()) ? r.about : (projects.find((p) => p.repo.toLowerCase().startsWith(r.url.toLowerCase()))?.tagline ?? '');
+const ghTitle = (t: string) => { const x = t.replace(/^\w+(\([^)]*\))?!?:\s*/, ''); return x[0].toUpperCase() + x.slice(1); };
 const maxAll = all.skills[0][1];
 const ax = (v: number) => `${Math.max(0, Math.min(100, (v - 3.5) * 100)).toFixed(1)}%`;
 
@@ -212,8 +207,8 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       --c-alfaaz: #60A5FA;
       --c-invoice: #FACC15;
       --c-paper: #3FB28F;
+      --gh0: #161B22; --gh1: #0E4429; --gh2: #006D32; --gh3: #26A641; --gh4: #39D353;
       --c-run: #2DA875;
-      --g0: #1A1A1F; --g1: #173A2D; --g2: #1E6B4E; --g3: #2DA875; --g4: #5EE0A7;
       --serif: "Newsreader", Georgia, serif;
       --sans: "Hanken Grotesk", system-ui, sans-serif;
       --mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
@@ -238,8 +233,8 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       --c-alfaaz: #2563EB;
       --c-invoice: #A16207;
       --c-paper: #0D5A45;
+      --gh0: #EBEDF0; --gh1: #9BE9A8; --gh2: #40C463; --gh3: #30A14E; --gh4: #216E39;
       --c-run: #059669;
-      --g0: #ECECEF; --g1: #BBF7D0; --g2: #4ADE80; --g3: #16A34A; --g4: #14532D;
       color-scheme: light;
     }
 
@@ -468,13 +463,22 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
     .certs li span:last-child { font: 400 0.75rem/1.5 var(--mono); color: var(--muted); white-space: nowrap; }
 
     /* ---------- GitHub ---------- */
-    .gh { display: block; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 1.5rem 1.4rem 1.2rem; transition: border-color 200ms var(--ease); }
-    .gh:hover { border-color: var(--line-2); }
-    .graph-svg { display: block; width: 100%; height: auto; }
-    .gh-link { display: inline-flex; gap: 0.4rem; margin-top: 1.1rem; font: 400 0.875rem/1 var(--mono); color: var(--live); }
-    .gh-link span { transition: transform 200ms var(--ease); }
-    .gh:hover .gh-link span { transform: translateX(3px); }
-    @media (prefers-reduced-motion: reduce) { .gh:hover .gh-link span { transform: none; } }
+    .gh { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 1.2rem 1.3rem 1.1rem; }
+    .gh-total { color: var(--ink-2); font-size: 1rem; margin-bottom: 0.9rem; } .gh-total b { color: var(--ink); font: 500 1.6rem/1 var(--serif); margin-right: 0.15rem; }
+    .gh-scroll { overflow-x: auto; scrollbar-width: thin; direction: rtl; } .gh-cal { display: block; width: 100%; min-width: 40rem; height: auto; direction: ltr; } .gh-cal text { font: 400 10px var(--mono); fill: var(--muted); }
+    .gh .l0 { fill: var(--gh0); } .gh .l1 { fill: var(--gh1); } .gh .l2 { fill: var(--gh2); } .gh .l3 { fill: var(--gh3); } .gh .l4 { fill: var(--gh4); }
+    .gh-under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem 1rem; margin-top: 0.9rem; }
+    .gh-key { display: inline-flex; align-items: center; gap: 0.25rem; font: 400 0.75rem/1 var(--mono); color: var(--muted); }
+    .gh-link { font: 400 0.875rem/1 var(--mono); color: var(--live); } .gh-link span { display: inline-block; transition: transform 200ms var(--ease); } .gh-link:hover span { transform: translateX(3px); }
+    .gh-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem 1.5rem; margin: 1.4rem 0 0; } .gh-facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.25rem; }
+    .gh-facts dd { margin: 0; font: 500 1.75rem/1 var(--serif); color: var(--ink); } .gh-facts dt { font-size: 0.875rem; color: var(--muted); }
+    .gh-h { font: 500 1.05rem/1.3 var(--sans); color: var(--ink); margin: 1.9rem 0 0.8rem; }
+    .gh-pins { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); gap: 0.7rem; }
+    .gh-pins a { display: flex; flex-direction: column; gap: 0.4rem; height: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0.9rem 1rem; transition: border-color 200ms var(--ease); } .gh-pins a:hover { border-color: var(--line-2); }
+    .gh-pins strong { font: 500 0.95rem/1.3 var(--sans); color: var(--ink); } .gh-about { font-size: 0.84rem; line-height: 1.45; color: var(--ink-2); }
+    .gh-meta { display: flex; align-items: center; gap: 0.4rem; margin-top: auto; padding-top: 0.3rem; font: 400 0.75rem/1 var(--mono); color: var(--muted); } .gh-meta i { width: 0.65rem; height: 0.65rem; border-radius: 50%; } .gh-meta span { margin-left: 0.6rem; }
+    .gh-contrib { list-style: none; padding: 0; } .gh-contrib li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; padding: 0.7rem 0; border-top: 1px solid var(--line); font-size: 0.9rem; } .gh-contrib li > span { color: var(--muted); } .gh-last { flex-basis: 100%; }
+    @media (prefers-reduced-motion: reduce) { .gh-link:hover span { transform: none; } }
 
     /* ---------- Contact ---------- */
     .cta { text-align: center; padding-block: 2.5rem 2.75rem; }
@@ -846,7 +850,7 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
               <video class="card-film" controls playsinline preload="none" width="1280" height="720" poster="https://yousufagha.github.io/pile-showcase/assets/film.jpg" aria-label="Paperwork Desk, a short film with on-screen text"><source src="https://yousufagha.github.io/pile-showcase/paperwork-desk.mp4" type="video/mp4" /></video>
               <div class="card-body">
                 <div class="card-title"><span class="tile-icon" set:html={'<svg viewBox="22 21 57 59"><path fill-rule="evenodd" fill="currentColor" d="M36 27a8 8 0 0 0-8 8v31a8 8 0 0 0 8 8h29a8 8 0 0 0 8-8V52A25 25 0 0 0 48 27Zm1 9h11a16 16 0 0 1 16 16v13H37Z"/></svg>'} /><h3>{p.name}</h3></div>
-                <p>{p.tagline}. AI reads. It never decides. In the demo, 6 of 18 bills went to a person and the rest cleared without one.</p>
+                <p>{p.tagline}. When nobody compares the three, a company pays the wrong price, or pays for goods that never came. AI reads the files. It never decides.</p>
                 <details class="eng"><summary>Show engineering details</summary><p>{p.description}</p></details>
                 <div class="card-foot"><div class="chips">{p.stack.map((t) => <span class="chip">{t}</span>)}</div><span style="display:flex;gap:0.4rem"><a class="icon-btn" href={p.demo} aria-label="Open the live Paperwork Desk demo" set:html={'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>'}></a><a class="icon-btn" href={p.repo} aria-label="Paperwork Desk on GitHub" set:html={icon.github}></a></span></div>
               </div>
@@ -1053,10 +1057,30 @@ const lights = [...dxb, ...mel].flatMap((b) => Array.from({ length: Math.floor(b
       <div class="col inner sec-head"><h2 id="gh-h">GitHub</h2><a class="aside ilink" href={profile.contact.github}>@yousufagha</a></div>
       <div class="rule"></div>
       <div class="col inner sec-body">
-        <a class="gh" href={profile.contact.github} aria-label="GitHub profile, yousufagha">
-          {graphSvg ? <div role="img" aria-label={`GitHub contribution graph, ${year}`} set:html={graphSvg} /> : <img src="/github-contribution.svg" alt={`GitHub contribution graph, ${year}`} width="747" height="103" style="width:100%;height:auto" />}
-          <span class="gh-link">github.com/yousufagha <span aria-hidden="true">→</span></span>
-        </a>
+        <div class="gh">
+          <p class="gh-total"><b>{num(gh.total)}</b> contributions in the last year</p>
+          <div class="gh-scroll" tabindex="0" role="img" aria-label={`GitHub contribution calendar: ${num(gh.total)} contributions on ${ghActive} days in the last year`}>
+            <svg viewBox={`0 0 ${34 + ghWeeks.length * 13} 112`} class="gh-cal">
+              {ghMonths.map((m) => <text x={34 + m.i * 13} y="10">{m.name}</text>)}
+              {['Mon', 'Wed', 'Fri'].map((n, k) => <text x="0" y={40 + k * 26}>{n}</text>)}
+              {ghWeeks.map((w, i) => w.map((d: any) => <rect class={`l${d.l}`} x={34 + i * 13} y={18 + new Date(d.d + 'T00:00Z').getUTCDay() * 13} width="10" height="10" rx="2"><title>{`${d.n || 'No'} contribution${d.n === 1 ? '' : 's'} on ${ghDate(d.d)}`}</title></rect>))}
+            </svg>
+          </div>
+          <div class="gh-under"><a class="gh-link" href={profile.contact.github}>github.com/yousufagha <span aria-hidden="true">→</span></a><span class="gh-key" aria-hidden="true">Less {[0, 1, 2, 3, 4].map((l) => <svg width="10" height="10"><rect class={`l${l}`} width="10" height="10" rx="2" /></svg>)} More</span></div>
+        </div>
+        <dl class="gh-facts">
+          <div><dt>public pull requests merged</dt><dd>{gh.merged}</dd></div>
+          <div><dt>other people's pull requests reviewed</dt><dd>{gh.reviews}</dd></div>
+          <div><dt>days with a contribution</dt><dd>{ghActive}</dd></div>
+        </dl>
+        <h3 class="gh-h">Pinned</h3>
+        <ul class="gh-pins">
+          {gh.pinned.map((r) => <li><a href={r.url}><strong>{r.name.replace(/^yousufagha\//, '')}</strong><span class="gh-about">{ghAbout(r)}</span><span class="gh-meta"><i style={`background:${r.color}`}></i>{r.lang}{r.stars > 0 && <span>★ {r.stars}</span>}</span></a></li>)}
+        </ul>
+        <h3 class="gh-h">Contributed to</h3>
+        <ul class="gh-contrib">
+          {gh.contributed.map((r) => <li><a class="ilink" href={`https://github.com/${r.name}/pulls?q=is%3Apr+author%3Ayousufagha+is%3Amerged`}>{r.name}</a><span>{r.merged} merged</span><span class="gh-last">Latest: <a class="ilink" href={r.url}>{ghTitle(r.latest)}</a>, {ghDate(r.date)}</span></li>)}
+        </ul>
       </div>
     </section>
 
